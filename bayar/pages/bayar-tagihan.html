@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+    <title>Bayar Tagihan - BayarBayar | Solusi Pembayaran Premium</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+    <style>
+        :root {
+            --cyan: #22d3ee; --blue: #2563eb; --purple: #9333ea;
+            --dark-bg: #020617; --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08); --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.8); --text-muted: rgba(255, 255, 255, 0.5);
+            --card-bg: rgba(255, 255, 255, 0.03); --card-border: rgba(255, 255, 255, 0.08);
+            --hover-bg: rgba(34, 211, 238, 0.08); --input-bg: rgba(255, 255, 255, 0.05);
+            --input-border: rgba(255, 255, 255, 0.1); --shadow-color: rgba(0, 0, 0, 0.5);
+            --sidebar-bg: rgba(2, 6, 23, 0.95); --dropdown-bg: rgba(15, 23, 42, 0.98);
+            --divider-color: rgba(255, 255, 255, 0.08); --badge-bg: rgba(255, 255, 255, 0.06);
+        }
+
+        [data-theme="light"] {
+            --dark-bg: #f8fafc; --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(0, 0, 0, 0.08); --text-primary: #0f172a;
+            --text-secondary: rgba(15, 23, 42, 0.75); --text-muted: rgba(15, 23, 42, 0.45);
+            --card-bg: rgba(255, 255, 255, 0.85); --card-border: rgba(0, 0, 0, 0.06);
+            --hover-bg: rgba(34, 211, 238, 0.08); --input-bg: rgba(255, 255, 255, 0.9);
+            --input-border: rgba(0, 0, 0, 0.1); --shadow-color: rgba(0, 0, 0, 0.06);
+            --sidebar-bg: rgba(255, 255, 255, 0.95); --dropdown-bg: rgba(255, 255, 255, 0.98);
+            --divider-color: rgba(0, 0, 0, 0.06); --badge-bg: rgba(0, 0, 0, 0.04);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--dark-bg); font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            color: var(--text-primary); min-height: 100vh; overflow-x: hidden;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        #particleCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: 0.7; transition: opacity 0.3s ease; }
+        [data-theme="light"] #particleCanvas { opacity: 0.25; }
+
+        .theme-toggle {
+            position: fixed; bottom: 30px; right: 30px; z-index: 999;
+            width: 50px; height: 50px; border-radius: 50%;
+            background: linear-gradient(135deg, #22d3ee, #9333ea); border: none;
+            color: white; cursor: pointer; font-size: 1.2rem;
+            box-shadow: 0 8px 25px rgba(34, 211, 238, 0.4);
+            transition: all 0.3s ease; display: flex; align-items: center; justify-content: center;
+        }
+        .theme-toggle:hover { transform: scale(1.1); box-shadow: 0 12px 30px rgba(34, 211, 238, 0.6); }
+
+        /* SIDEBAR */
+        .sidebar {
+            position: fixed; left: 0; top: 0; height: 100vh; width: 260px;
+            background: var(--sidebar-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(34, 211, 238, 0.1); z-index: 1000; padding: 20px;
+            display: flex; flex-direction: column; transition: all 0.3s ease;
+        }
+        [data-theme="light"] .sidebar { border-right: 1px solid rgba(0, 0, 0, 0.08); }
+        .sidebar-logo { display: flex; align-items: center; gap: 14px; padding: 10px 0 30px; text-decoration: none; }
+        .logo-icon { width: 48px; height: 48px; background: linear-gradient(135deg, #22d3ee, #9333ea); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; color: white; box-shadow: 0 8px 20px rgba(34, 211, 238, 0.4); flex-shrink: 0; }
+        .sidebar-brand { font-size: 1.5rem; font-weight: 700; background: linear-gradient(to right, #22d3ee, #2563eb, #9333ea); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: -0.5px; }
+        .sidebar-nav { list-style: none; padding: 0; flex: 1; }
+        .sidebar-nav li { margin-bottom: 5px; }
+        .sidebar-nav a { display: flex; align-items: center; gap: 12px; padding: 12px 16px; color: var(--text-secondary); text-decoration: none; border-radius: 10px; transition: all 0.3s ease; font-size: 0.9rem; }
+        .sidebar-nav a:hover, .sidebar-nav a.active { background: rgba(34, 211, 238, 0.1); color: #22d3ee; }
+        .sidebar-nav a.active { border-left: 3px solid #22d3ee; }
+        .sidebar-nav i { width: 20px; text-align: center; font-size: 1.1rem; }
+        .sidebar-footer { border-top: 1px solid var(--divider-color); padding-top: 15px; position: relative; }
+        .user-info-container { position: relative; }
+        .user-info-trigger { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--glass-border); border-radius: 12px; cursor: pointer; transition: all 0.3s ease; width: 100%; }
+        [data-theme="light"] .user-info-trigger { background: rgba(0, 0, 0, 0.03); border: 1px solid rgba(0, 0, 0, 0.08); }
+        .user-info-trigger:hover { background: var(--hover-bg); border-color: rgba(34, 211, 238, 0.25); }
+        .user-info-trigger.active { border-color: rgba(34, 211, 238, 0.4); background: rgba(34, 211, 238, 0.06); }
+        .user-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #22d3ee, #9333ea); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem; color: white; flex-shrink: 0; box-shadow: 0 4px 15px rgba(34, 211, 238, 0.3); }
+        .user-details { flex: 1; min-width: 0; }
+        .user-name { font-size: 0.85rem; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .user-email { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .user-dropdown-arrow { color: var(--text-muted); font-size: 0.7rem; transition: transform 0.3s ease; }
+        .user-info-trigger.active .user-dropdown-arrow { transform: rotate(180deg); }
+        .user-dropdown { position: absolute; bottom: calc(100% + 8px); left: 0; right: 0; background: var(--dropdown-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 16px; padding: 8px; opacity: 0; visibility: hidden; transform: translateY(10px); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 20px 40px var(--shadow-color); z-index: 1001; }
+        .user-dropdown.show { opacity: 1; visibility: visible; transform: translateY(0); }
+        .user-dropdown-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; color: var(--text-secondary); text-decoration: none; border-radius: 10px; transition: all 0.2s ease; font-size: 0.85rem; cursor: pointer; border: none; background: none; width: 100%; text-align: left; font-family: inherit; }
+        .user-dropdown-item:hover { background: var(--hover-bg); color: #22d3ee; }
+        .user-dropdown-item.danger:hover { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+        .dropdown-divider { height: 1px; background: var(--divider-color); margin: 6px 0; }
+        .dropdown-user-info { padding: 10px 14px; margin-bottom: 4px; }
+        .dropdown-user-name { font-size: 0.9rem; font-weight: 600; color: var(--text-primary); }
+        .dropdown-user-type { font-size: 0.7rem; padding: 3px 10px; border-radius: 10px; display: inline-block; margin-top: 4px; font-weight: 500; }
+        .dropdown-user-type.premium { background: rgba(245, 158, 11, 0.15); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.25); }
+        .dropdown-user-type.basic { background: rgba(34, 211, 238, 0.15); color: #22d3ee; border: 1px solid rgba(34, 211, 238, 0.25); }
+        .dropdown-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 999; display: none; background: transparent; }
+        .dropdown-overlay.show { display: block; }
+
+        /* MAIN CONTENT */
+        .main-content { margin-left: 260px; padding: 30px; position: relative; z-index: 1; min-height: 100vh; }
+        .page-header { margin-bottom: 25px; }
+        .page-title { font-size: 1.6rem; font-weight: 700; margin-bottom: 6px; }
+        .page-title span { background: linear-gradient(to right, #22d3ee, #9333ea); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        .page-subtitle { color: var(--text-muted); font-size: 0.9rem; }
+        .category-selector { display: flex; gap: 8px; margin-bottom: 25px; flex-wrap: wrap; }
+        .category-btn { padding: 10px 20px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; color: var(--text-secondary); cursor: pointer; transition: all 0.3s ease; font-size: 0.88rem; display: flex; align-items: center; gap: 8px; text-decoration: none; white-space: nowrap; }
+        .category-btn:hover { border-color: rgba(34, 211, 238, 0.3); background: var(--hover-bg); }
+        .category-btn.active { background: rgba(34, 211, 238, 0.15); border-color: #22d3ee; color: #22d3ee; font-weight: 600; }
+
+        .form-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 20px; padding: 30px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); max-width: 700px; }
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; color: var(--text-secondary); margin-bottom: 10px; font-weight: 500; font-size: 0.95rem; }
+        .form-input { width: 100%; padding: 14px 18px; background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 12px; color: var(--text-primary); font-size: 1rem; transition: all 0.3s ease; outline: none; }
+        .form-input:focus { border-color: #22d3ee; background: rgba(34, 211, 238, 0.05); box-shadow: 0 0 20px rgba(34, 211, 238, 0.1); }
+        .form-input::placeholder { color: var(--text-muted); }
+        .form-input.error { border-color: #ef4444; }
+        .error-message { color: #ef4444; font-size: 0.8rem; margin-top: 6px; display: none; }
+        .error-message.show { display: block; }
+        .btn-check { width: 100%; padding: 14px; background: linear-gradient(135deg, #22d3ee, #2563eb, #9333ea); border: none; border-radius: 12px; color: white; font-weight: 600; font-size: 1rem; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .btn-check:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(34, 211, 238, 0.4); }
+
+        /* Bill Details */
+        .bill-details-container { display: none; margin-top: 25px; }
+        .bill-card { background: var(--card-bg); border: 1px solid rgba(34, 211, 238, 0.2); border-radius: 20px; padding: 30px; max-width: 700px; animation: fadeInUp 0.5s ease; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .bill-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+        .bill-title { font-size: 1.1rem; font-weight: 600; color: var(--text-primary); }
+        .bill-badge { padding: 6px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 500; }
+        .bill-badge.penalty { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
+        .bill-badge.ontime { background: rgba(16, 185, 129, 0.15); color: #10b981; }
+        .bill-info { margin-bottom: 20px; }
+        .bill-info-row { display: flex; margin-bottom: 8px; }
+        .bill-info-label { color: var(--text-muted); width: 140px; flex-shrink: 0; font-size: 0.88rem; }
+        .bill-info-value { color: var(--text-secondary); font-size: 0.88rem; }
+        .bill-amount-box { background: var(--badge-bg); border-radius: 12px; padding: 20px; margin: 20px 0; }
+        .bill-amount-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.93rem; }
+        .bill-amount-row.total { font-weight: 600; font-size: 1.05rem; padding-top: 10px; border-top: 1px solid var(--divider-color); }
+
+        .payment-section { margin-top: 25px; }
+        .payment-title { color: var(--text-primary); font-size: 0.95rem; font-weight: 600; margin-bottom: 15px; }
+        .payment-methods-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+        .payment-method-card { background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 14px; padding: 18px 12px; text-align: center; cursor: pointer; transition: all 0.3s ease; position: relative; }
+        .payment-method-card:hover { border-color: rgba(34, 211, 238, 0.3); background: var(--hover-bg); }
+        .payment-method-card.selected { border-color: #22d3ee; background: rgba(34, 211, 238, 0.1); box-shadow: 0 0 20px rgba(34, 211, 238, 0.12); }
+        .payment-method-card.selected::after { content: '✓'; position: absolute; top: 8px; right: 10px; color: #22d3ee; font-weight: 700; font-size: 0.9rem; }
+        .payment-method-icon { font-size: 1.5rem; color: #22d3ee; margin-bottom: 8px; display: block; }
+        .payment-method-name { color: var(--text-primary); font-weight: 600; font-size: 0.85rem; display: block; }
+
+        .bank-selection { display: none; margin-top: 15px; }
+        .bank-selection.show { display: block; animation: fadeInUp 0.3s ease; }
+        .bank-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .bank-option { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 12px 10px; text-align: center; cursor: pointer; transition: all 0.3s ease; font-size: 0.82rem; color: var(--text-secondary); }
+        .bank-option:hover { border-color: rgba(34, 211, 238, 0.3); background: var(--hover-bg); }
+        .bank-option.selected { border-color: #22d3ee; background: rgba(34, 211, 238, 0.1); color: #22d3ee; font-weight: 600; }
+
+        .teller-locations { display: none; margin-top: 15px; }
+        .teller-locations.show { display: block; animation: fadeInUp 0.3s ease; }
+        .teller-location-item { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--badge-bg); border: 1px solid var(--card-border); border-radius: 10px; margin-bottom: 6px; font-size: 0.85rem; cursor: pointer; transition: all 0.3s ease; }
+        .teller-location-item:hover { border-color: rgba(34, 211, 238, 0.3); background: var(--hover-bg); }
+        .teller-location-item.selected { border-color: #22d3ee; background: rgba(34, 211, 238, 0.1); }
+        .teller-location-item i { color: #22d3ee; font-size: 1.1rem; width: 22px; text-align: center; }
+
+        .btn-pay { width: 100%; padding: 15px; background: linear-gradient(135deg, #22d3ee, #2563eb, #9333ea); border: none; border-radius: 12px; color: white; font-weight: 600; font-size: 1rem; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .btn-pay:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(34, 211, 238, 0.4); }
+        .btn-pay:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        /* Loading */
+        .loading-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); display: flex; justify-content: center; align-items: center; z-index: 9998; backdrop-filter: blur(5px); }
+        .loading-content { background: var(--sidebar-bg); padding: 40px 50px; border-radius: 20px; text-align: center; border: 1px solid rgba(34, 211, 238, 0.2); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); }
+        .spinner { width: 48px; height: 48px; border: 3px solid rgba(34, 211, 238, 0.2); border-top-color: #22d3ee; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 16px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* MODAL OVERLAY (QRIS, VA Result, Teller Result) */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); display: flex; justify-content: center; align-items: center; z-index: 9999; backdrop-filter: blur(10px); }
+        .modal-content { background: var(--sidebar-bg); border: 1px solid rgba(34, 211, 238, 0.3); border-radius: 24px; padding: 35px; max-width: 450px; width: 90%; text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); animation: modalPop 0.3s ease; }
+        @keyframes modalPop { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        .qr-container { background: white; padding: 20px; border-radius: 16px; margin: 20px auto; width: 220px; height: 220px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .countdown-timer { font-size: 1.4rem; font-weight: 700; color: #22d3ee; margin: 10px 0; font-family: 'Courier New', monospace; }
+        .countdown-warning { color: #ef4444; }
+        .countdown-bar { width: 100%; height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; margin: 10px 0; overflow: hidden; }
+        [data-theme="light"] .countdown-bar { background: rgba(0,0,0,0.08); }
+        .countdown-bar-fill { height: 100%; background: #22d3ee; border-radius: 2px; transition: width 1s linear; }
+        .countdown-bar-fill.warning { background: #ef4444; }
+
+        /* VA/Teller Display in Modal */
+        .code-display { background: var(--badge-bg); padding: 20px; border-radius: 14px; margin: 15px 0; }
+        .code-number { color: #22d3ee; font-size: 1.4rem; font-weight: 700; letter-spacing: 2px; font-family: 'Courier New', monospace; word-break: break-all; }
+        .copy-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: rgba(34, 211, 238, 0.15); border: 1px solid rgba(34, 211, 238, 0.3); border-radius: 8px; color: #22d3ee; cursor: pointer; font-size: 0.82rem; margin-top: 10px; transition: all 0.3s ease; font-family: inherit; }
+        .copy-btn:hover { background: rgba(34, 211, 238, 0.25); }
+        .btn-simulate-pay { width: 100%; padding: 14px; background: linear-gradient(135deg, #10b981, #059669); border: none; border-radius: 12px; color: white; font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: all 0.3s ease; margin-top: 15px; font-family: inherit; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-simulate-pay:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(16, 185, 129, 0.35); }
+
+        /* Success Popup */
+        .success-popup { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--sidebar-bg); border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 20px; padding: 30px 40px; text-align: center; z-index: 10000; box-shadow: 0 20px 60px rgba(0,0,0,0.5); animation: popIn 0.4s ease; }
+        @keyframes popIn { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.7); } 70% { transform: translate(-50%, -50%) scale(1.05); } 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+        .success-popup i { font-size: 3rem; color: #10b981; margin-bottom: 10px; display: block; }
+        .success-popup h3 { color: var(--text-primary); margin-bottom: 6px; }
+        .success-popup p { color: var(--text-muted); font-size: 0.9rem; }
+
+        .toast-container { position: fixed; top: 20px; right: 20px; z-index: 10001; display: flex; flex-direction: column; gap: 10px; }
+        .mobile-menu-toggle { display: none; position: fixed; top: 20px; left: 20px; z-index: 1001; width: 42px; height: 42px; border-radius: 10px; background: var(--sidebar-bg); border: 1px solid var(--glass-border); color: var(--text-primary); cursor: pointer; font-size: 1.2rem; align-items: center; justify-content: center; backdrop-filter: blur(10px); box-shadow: 0 4px 15px var(--shadow-color); }
+
+        @media (max-width: 1024px) { .sidebar { width: 220px; } .main-content { margin-left: 220px; } .sidebar-brand { font-size: 1.3rem; } .logo-icon { width: 40px; height: 40px; font-size: 1.5rem; } }
+        @media (max-width: 768px) { .sidebar { transform: translateX(-100%); width: 280px; } .sidebar.open { transform: translateX(0); } .main-content { margin-left: 0; padding: 20px; } .mobile-menu-toggle { display: flex; } .payment-methods-grid { grid-template-columns: 1fr; } .bank-grid { grid-template-columns: repeat(2, 1fr); } }
+    </style>
+</head>
+<body>
+    <canvas id="particleCanvas"></canvas>
+    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Dark/Light Mode"><i class="fas fa-moon" id="themeIcon"></i></button>
+    <button class="mobile-menu-toggle" id="mobileMenuToggle"><i class="fas fa-bars"></i></button>
+    <div class="toast-container" id="toastContainer"></div>
+    <div class="dropdown-overlay" id="dropdownOverlay"></div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <a href="dashboard.html" class="sidebar-logo">
+            <div class="logo-icon"><i class="fas fa-wallet"></i></div>
+            <span class="sidebar-brand">BayarBayar</span>
+        </a>
+        <ul class="sidebar-nav">
+            <li><a href="dashboard.html"><i class="fas fa-th-large"></i> Dashboard</a></li>
+            <li><a href="bayar-tagihan.html" class="active"><i class="fas fa-file-invoice"></i> Bayar Tagihan</a></li>
+            <li><a href="biaya-kuliah.html"><i class="fas fa-graduation-cap"></i> Biaya Kuliah</a></li>
+            <li><a href="isi-pulsa.html"><i class="fas fa-mobile-alt"></i> Isi Pulsa</a></li>
+            <li><a href="riwayat.html"><i class="fas fa-history"></i> Riwayat</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <div class="user-info-container" id="userInfoContainer">
+                <div class="user-dropdown" id="userDropdown">
+                    <div class="dropdown-user-info"><div class="dropdown-user-name" id="dropdownUserName">User</div><span class="dropdown-user-type premium" id="dropdownUserType">Premium</span></div>
+                    <div class="dropdown-divider"></div>
+                    <a href="profil.html" class="user-dropdown-item"><i class="fas fa-user-circle"></i>Profil Saya</a>
+                    <a href="bantuan.html" class="user-dropdown-item"><i class="fas fa-question-circle"></i>Bantuan & FAQ</a>
+                    <div class="dropdown-divider"></div>
+                    <button class="user-dropdown-item danger" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i>Keluar</button>
+                </div>
+                <div class="user-info-trigger" id="userInfoTrigger" onclick="toggleUserDropdown()">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <div class="user-details"><div class="user-name" id="userName">User</div><div class="user-email" id="userEmail">user@email.com</div></div>
+                    <i class="fas fa-chevron-up user-dropdown-arrow"></i>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <div class="page-header">
+            <h1 class="page-title">Bayar <span>Tagihan</span></h1>
+            <p class="page-subtitle">Pilih kategori dan masukkan nomor pelanggan untuk mengecek tagihan</p>
+        </div>
+
+        <div class="category-selector">
+            <a href="?type=pln" class="category-btn active" data-type="pln"><svg width="18" height="18" viewBox="0 0 100 100"><defs><linearGradient id="cg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs><circle cx="50" cy="50" r="45" fill="none" stroke="url(#cg)" stroke-width="6"/><polygon points="50,15 30,55 45,55 35,85 70,40 52,40 65,15" fill="url(#cg)"/></svg> Listrik PLN</a>
+            <a href="?type=pdam" class="category-btn" data-type="pdam"><svg width="16" height="18" viewBox="0 0 60 80"><defs><linearGradient id="wg2" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs><path d="M30 5 C30 5 5 40 5 55 C5 68.8 16.2 80 30 80 C43.8 80 55 68.8 55 55 C55 40 30 5 30 5Z" fill="url(#wg2)"/><ellipse cx="22" cy="50" rx="6" ry="10" fill="rgba(255,255,255,0.3)" transform="rotate(-20,22,50)"/></svg> PDAM</a>
+            <a href="?type=internet" class="category-btn" data-type="internet"><i class="fas fa-wifi"></i> Internet</a>
+            <a href="?type=seminar" class="category-btn" data-type="seminar"><i class="fas fa-calendar-check"></i> Seminar/Event</a>
+        </div>
+
+        <div class="form-card">
+            <form id="billForm" autocomplete="off">
+                <div class="form-group">
+                    <label class="form-label" for="customerId" id="inputLabel"><svg width="18" height="18" viewBox="0 0 100 100" style="vertical-align:middle;margin-right:8px"><defs><linearGradient id="fg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs><circle cx="50" cy="50" r="45" fill="none" stroke="url(#fg)" stroke-width="6"/><polygon points="50,15 30,55 45,55 35,85 70,40 52,40 65,15" fill="url(#fg)"/></svg> Nomor Pelanggan PLN</label>
+                    <input type="text" class="form-input" id="customerId" placeholder="Masukkan 12 digit nomor pelanggan" autocomplete="off">
+                    <div class="error-message" id="errorMessage"></div>
+                </div>
+                <button type="submit" class="btn-check"><i class="fas fa-search"></i> Cek Tagihan</button>
+            </form>
+        </div>
+
+        <div class="bill-details-container" id="billDetailsContainer"></div>
+    </main>
+
+    <script src="../js/data.js"></script>
+    <script src="../js/utils.js"></script>
+
+    <script>
+        // ==================== PARTICLE BACKGROUND ====================
+        function initParticleBackground() {
+            const canvas = document.getElementById('particleCanvas'), ctx = canvas.getContext('2d');
+            function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+            resize(); window.addEventListener('resize', resize);
+            const particles = [], colors = ['#22d3ee', '#2563eb', '#9333ea'];
+            for (let i = 0; i < 55; i++) particles.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, size: Math.random() * 1.5 + 0.3, speedX: Math.random() * 0.35 - 0.175, speedY: Math.random() * 0.35 - 0.175, opacity: Math.random() * 0.35 + 0.1, color: colors[Math.floor(Math.random() * 3)] });
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (let i = 0; i < particles.length; i++) { for (let j = i + 1; j < particles.length; j++) { const dx = particles[i].x - particles[j].x, dy = particles[i].y - particles[j].y, dist = Math.sqrt(dx * dx + dy * dy); if (dist < 120) { ctx.beginPath(); ctx.strokeStyle = `rgba(34, 211, 238, ${0.05 * (1 - dist / 120)})`; ctx.lineWidth = 0.35; ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[j].x, particles[j].y); ctx.stroke(); } } }
+                particles.forEach(p => { p.x += p.speedX; p.y += p.speedY; if (p.x > canvas.width) p.x = 0; if (p.x < 0) p.x = canvas.width; if (p.y > canvas.height) p.y = 0; if (p.y < 0) p.y = canvas.height; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fillStyle = p.color; ctx.globalAlpha = p.opacity; ctx.fill(); });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        // ==================== USER DROPDOWN ====================
+        function toggleUserDropdown() { const d = document.getElementById('userDropdown'), o = document.getElementById('dropdownOverlay'), t = document.getElementById('userInfoTrigger'); const isOpen = d.classList.contains('show'); d.classList.toggle('show', !isOpen); o.classList.toggle('show', !isOpen); t.classList.toggle('active', !isOpen); }
+        function closeUserDropdown() { document.getElementById('userDropdown').classList.remove('show'); document.getElementById('dropdownOverlay').classList.remove('show'); document.getElementById('userInfoTrigger').classList.remove('active'); }
+        document.addEventListener('click', (e) => { const c = document.getElementById('userInfoContainer'); if (c && !c.contains(e.target)) closeUserDropdown(); });
+        document.getElementById('dropdownOverlay').addEventListener('click', closeUserDropdown);
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeUserDropdown(); });
+        function toggleTheme() { AppUtils.toggleTheme(); updateThemeIcon(); AppUtils.showToast('Tema diperbarui ✨', 'info', 2000); }
+        function updateThemeIcon() { const icon = document.getElementById('themeIcon'); if (icon) icon.className = AppUtils.getTheme() === 'dark' ? 'fas fa-moon' : 'fas fa-sun'; }
+        function handleLogout() { closeUserDropdown(); AppUtils.showConfirmModal('Konfirmasi Keluar', 'Yakin ingin keluar?', () => AppUtils.logout()); }
+
+        // ==================== BILL PAYMENT APP ====================
+        class BillPaymentApp {
+            constructor() {
+                this.currentBillType = 'pln'; this.selectedPaymentMethod = null;
+                this.selectedBank = null; this.selectedTeller = null;
+                this.currentBillData = null; this.currentCustomerId = null;
+                this.qrTimerInterval = null; this.transaction = null;
+                this.init();
+            }
+            init() { const user = AppUtils.getUser(); if (!user) { window.location.href = 'login.html'; return; } this.updateUserInfo(user); this.initPage(); this.initMobileMenu(); updateThemeIcon(); }
+            updateUserInfo(user) { document.getElementById('userAvatar').textContent = user.avatar || 'U'; document.getElementById('userName').textContent = user.name; document.getElementById('userEmail').textContent = user.email; document.getElementById('dropdownUserName').textContent = user.name; const typeEl = document.getElementById('dropdownUserType'); typeEl.textContent = user.memberType || 'Basic'; typeEl.className = `dropdown-user-type ${(user.memberType || 'basic').toLowerCase()}`; }
+            initPage() { const urlParams = new URLSearchParams(window.location.search); this.currentBillType = urlParams.get('type') || 'pln'; this.setupCategoryButtons(); this.setupForm(); }
+            setupCategoryButtons() {
+                const type = this.currentBillType;
+                const config = { pln: { label: 'Nomor Pelanggan PLN', placeholder: 'Masukkan 12 digit nomor pelanggan (contoh: 123456789012)', icon: 'pln' }, pdam: { label: 'Nomor Pelanggan PDAM', placeholder: 'Masukkan 12 digit nomor pelanggan (contoh: 987654321001)', icon: 'pdam' }, internet: { label: 'Nomor Pelanggan Internet', placeholder: 'Masukkan nomor pelanggan (contoh: INET2026001)', icon: 'wifi' }, seminar: { label: 'Kode Referensi Seminar', placeholder: 'Masukkan kode referensi (contoh: SEM-2026-001)', icon: 'calendar' } };
+                const c = config[type], label = document.getElementById('inputLabel'), input = document.getElementById('customerId');
+                const icons = { pln: '<svg width="18" height="18" viewBox="0 0 100 100" style="vertical-align:middle;margin-right:8px"><defs><linearGradient id="fg2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs><circle cx="50" cy="50" r="45" fill="none" stroke="url(#fg2)" stroke-width="6"/><polygon points="50,15 30,55 45,55 35,85 70,40 52,40 65,15" fill="url(#fg2)"/></svg>', pdam: '<svg width="16" height="18" viewBox="0 0 60 80" style="vertical-align:middle;margin-right:8px"><defs><linearGradient id="wg3" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs><path d="M30 5 C30 5 5 40 5 55 C5 68.8 16.2 80 30 80 C43.8 80 55 68.8 55 55 C55 40 30 5 30 5Z" fill="url(#wg3)"/><ellipse cx="22" cy="50" rx="6" ry="10" fill="rgba(255,255,255,0.3)" transform="rotate(-20,22,50)"/></svg>', wifi: '<i class="fas fa-wifi" style="color:#22d3ee;margin-right:8px;"></i>', calendar: '<i class="fas fa-calendar-check" style="color:#22d3ee;margin-right:8px;"></i>' };
+                if (label) label.innerHTML = (icons[c.icon] || '') + c.label;
+                if (input) input.placeholder = c.placeholder;
+                document.querySelectorAll('.category-btn').forEach(btn => { btn.classList.remove('active'); if (btn.dataset.type === type) btn.classList.add('active'); btn.addEventListener('click', (e) => { e.preventDefault(); const newType = btn.dataset.type; window.history.pushState({}, '', `?type=${newType}`); this.currentBillType = newType; this.setupCategoryButtons(); this.resetForm(); }); });
+            }
+            setupForm() { const form = document.getElementById('billForm'); if (form) form.addEventListener('submit', (e) => { e.preventDefault(); this.checkBill(); }); }
+            resetForm() { document.getElementById('customerId').value = ''; document.getElementById('errorMessage').classList.remove('show'); document.getElementById('customerId').classList.remove('error'); document.getElementById('billDetailsContainer').style.display = 'none'; document.getElementById('billDetailsContainer').innerHTML = ''; this.selectedPaymentMethod = null; this.selectedBank = null; this.selectedTeller = null; this.currentBillData = null; this.transaction = null; }
+            
+            async checkBill() {
+                const customerId = document.getElementById('customerId').value.trim(), errorDiv = document.getElementById('errorMessage'), input = document.getElementById('customerId');
+                errorDiv.classList.remove('show'); input.classList.remove('error');
+                const validation = AppUtils.validateCustomerId(customerId, this.currentBillType);
+                if (!validation.valid) { errorDiv.textContent = validation.message; errorDiv.classList.add('show'); input.classList.add('error'); return; }
+                this.showLoading('Mengecek tagihan...'); await new Promise(r => setTimeout(r, 1500));
+                const cleanId = validation.id; let billDetails = null;
+                switch(this.currentBillType) { case 'pln': billDetails = billData.pln[cleanId]; break; case 'pdam': billDetails = billData.pdam[cleanId]; break; case 'internet': billDetails = billData.internet[cleanId]; break; case 'seminar': billDetails = billData.seminar[cleanId]; break; }
+                this.hideLoading();
+                if (billDetails) { this.currentBillData = billDetails; this.currentCustomerId = cleanId; this.displayBillDetails(billDetails); AppUtils.showToast('Tagihan ditemukan!', 'success'); }
+                else { errorDiv.textContent = 'Nomor pelanggan tidak ditemukan'; errorDiv.classList.add('show'); input.classList.add('error'); AppUtils.showToast('Tagihan tidak ditemukan', 'error'); }
+            }
+
+            displayBillDetails(details) {
+                const container = document.getElementById('billDetailsContainer'); container.style.display = 'block';
+                this.selectedPaymentMethod = null; this.selectedBank = null; this.selectedTeller = null;
+                const labels = { pln: 'Listrik PLN', pdam: 'PDAM', internet: 'Internet', seminar: 'Seminar/Event' };
+                const hasPenalty = details.penalty > 0, customerName = details.customerName || details.eventName || details.participantName || 'N/A';
+                const banks = ['BCA', 'BNI', 'Mandiri', 'BRI', 'CIMB Niaga', 'Permata'];
+                const tellerLocations = [
+                    { name: 'Alfamart', icon: 'fa-store', code: 'ALFA' },
+                    { name: 'Indomaret', icon: 'fa-store-alt', code: 'INDO' },
+                    { name: 'Alfamidi', icon: 'fa-shopping-basket', code: 'MIDI' },
+                    { name: 'Kantor Pos', icon: 'fa-building', code: 'KPOS' }
+                ];
+                container.innerHTML = `
+                <div class="bill-card">
+                    <div class="bill-header"><h3 class="bill-title">📋 Detail Tagihan ${labels[this.currentBillType]}</h3><span class="bill-badge ${hasPenalty ? 'penalty' : 'ontime'}">${hasPenalty ? '⚠ Ada Denda' : '✓ Tepat Waktu'}</span></div>
+                    <div class="bill-info">
+                        <div class="bill-info-row"><span class="bill-info-label">Nama</span><span class="bill-info-value"><strong>${customerName}</strong></span></div>
+                        ${details.address ? `<div class="bill-info-row"><span class="bill-info-label">Alamat</span><span class="bill-info-value">${details.address}</span></div>` : ''}
+                        ${details.period ? `<div class="bill-info-row"><span class="bill-info-label">Periode</span><span class="bill-info-value">${details.period}</span></div>` : ''}
+                        <div class="bill-info-row"><span class="bill-info-label">Jatuh Tempo</span><span class="bill-info-value" style="color:#f59e0b;">📅 ${AppUtils.formatDate(details.dueDate)}</span></div>
+                    </div>
+                    <div class="bill-amount-box">
+                        <div class="bill-amount-row"><span style="color:var(--text-muted)">Tagihan Pokok</span><span>${AppUtils.formatCurrency(details.billAmount)}</span></div>
+                        ${hasPenalty ? `<div class="bill-amount-row"><span style="color:#ef4444">Denda</span><span style="color:#ef4444">${AppUtils.formatCurrency(details.penalty)}</span></div>` : ''}
+                        <div class="bill-amount-row total"><span>Total</span><span style="color:#22d3ee;font-size:1.15rem;">${AppUtils.formatCurrency(details.totalAmount)}</span></div>
+                    </div>
+                    <div class="payment-section">
+                        <h4 class="payment-title">💳 Pilih Metode Pembayaran</h4>
+                        <div class="payment-methods-grid">
+                            <div class="payment-method-card" data-method="virtualAccount" onclick="billApp.selectPaymentMethod('virtualAccount', this)"><i class="fas fa-university payment-method-icon"></i><span class="payment-method-name">Virtual Account</span></div>
+                            <div class="payment-method-card" data-method="qris" onclick="billApp.selectPaymentMethod('qris', this)"><i class="fas fa-qrcode payment-method-icon"></i><span class="payment-method-name">QRIS</span></div>
+                            <div class="payment-method-card" data-method="teller" onclick="billApp.selectPaymentMethod('teller', this)"><i class="fas fa-store payment-method-icon"></i><span class="payment-method-name">Bayar di Teller</span></div>
+                        </div>
+                        <div class="bank-selection" id="bankSelection"><p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:10px;">Pilih Bank untuk Virtual Account:</p><div class="bank-grid">${banks.map(bank => `<div class="bank-option" data-bank="${bank}" onclick="billApp.selectBank('${bank}', this)">🏦 ${bank}</div>`).join('')}</div></div>
+                        <div class="teller-locations" id="tellerLocations"><p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:10px;">Pilih Lokasi Pembayaran:</p>${tellerLocations.map(loc => `<div class="teller-location-item" data-teller="${loc.code}" data-name="${loc.name}" onclick="billApp.selectTeller('${loc.code}', '${loc.name}', this)"><i class="fas ${loc.icon}"></i><div><strong>${loc.name}</strong><div style="font-size:0.78rem;color:var(--text-muted);">Bayar di gerai ${loc.name} terdekat</div></div></div>`).join('')}</div>
+                        <button class="btn-pay" id="payBtn" disabled onclick="billApp.processPayment()">🔒 Lanjutkan Pembayaran</button>
+                    </div>
+                </div>`;
+                container.scrollIntoView({ behavior: 'smooth' });
+            }
+
+            selectPaymentMethod(method, el) { this.selectedPaymentMethod = method; this.selectedBank = null; this.selectedTeller = null; document.querySelectorAll('.payment-method-card').forEach(c => c.classList.remove('selected')); el.classList.add('selected'); document.querySelectorAll('.bank-option').forEach(b => b.classList.remove('selected')); document.querySelectorAll('.teller-location-item').forEach(t => t.classList.remove('selected')); document.getElementById('bankSelection').classList.toggle('show', method === 'virtualAccount'); document.getElementById('tellerLocations').classList.toggle('show', method === 'teller'); this.updatePayButton(); }
+            selectBank(bank, el) { this.selectedBank = bank; document.querySelectorAll('.bank-option').forEach(b => b.classList.remove('selected')); el.classList.add('selected'); this.updatePayButton(); }
+            selectTeller(code, name, el) { this.selectedTeller = { code, name }; document.querySelectorAll('.teller-location-item').forEach(t => t.classList.remove('selected')); el.classList.add('selected'); this.updatePayButton(); }
+            updatePayButton() { const payBtn = document.getElementById('payBtn'); if (this.selectedPaymentMethod === 'virtualAccount') payBtn.disabled = !this.selectedBank; else if (this.selectedPaymentMethod === 'teller') payBtn.disabled = !this.selectedTeller; else payBtn.disabled = false; }
+
+            // ==================== PROCESS PAYMENT ====================
+            processPayment() {
+                if (!this.selectedPaymentMethod) { AppUtils.showToast('Pilih metode pembayaran', 'warning'); return; }
+                if (this.selectedPaymentMethod === 'virtualAccount' && !this.selectedBank) { AppUtils.showToast('Pilih bank', 'warning'); return; }
+                if (this.selectedPaymentMethod === 'teller' && !this.selectedTeller) { AppUtils.showToast('Pilih lokasi pembayaran', 'warning'); return; }
+                if (!this.currentBillData) { AppUtils.showToast('Data tidak valid', 'error'); return; }
+                if (this.selectedPaymentMethod === 'qris') { this.showQRISModal(); return; }
+                if (this.selectedPaymentMethod === 'virtualAccount') { this.showVAModal(); return; }
+                if (this.selectedPaymentMethod === 'teller') { this.showTellerModal(); return; }
+            }
+
+            // ==================== QRIS MODAL (no cancel button) ====================
+            showQRISModal() {
+                const modal = document.createElement('div'); modal.className = 'modal-overlay'; modal.id = 'qrisModal';
+                const totalSeconds = 300; let remainingSeconds = totalSeconds;
+                modal.innerHTML = `<div class="modal-content">
+                  <h2 class="fas fa-qrcode" style="color:#22d3ee;" ></h2>  
+                  <h3 style="color:var(--text-primary);margin-bottom:6px;"> Scan QR Code</h3>
+                    <p style="color:var(--text-muted);font-size:0.85rem;">Scan menggunakan e-wallet atau mobile banking</p>
+                                        <div class="qr-container"><div id="qrcodeContainer"></div></div>
+                    <div class="countdown-bar"><div class="countdown-bar-fill" id="countdownBar" style="width:100%;"></div></div>
+                    <div class="countdown-timer" id="countdownTimer">05:00</div>
+                                        <p style="color:var(--text-muted);font-size:0.78rem;margin-top:8px;">QR Code kedaluwarsa dalam <span id="timerText">5 menit</span></p>
+                </div>`;
+                document.body.appendChild(modal);
+                setTimeout(() => { const qrContainer = document.getElementById('qrcodeContainer'); if (qrContainer && typeof QRCode !== 'undefined') { new QRCode(qrContainer, { text: `BAYARBAYAR-${Date.now()}-${this.currentBillData.totalAmount}`, width: 180, height: 180, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); } }, 150);
+                this.startQRCountdown(remainingSeconds, modal);
+            }
+            startQRCountdown(totalSeconds, modal) {
+                let remaining = totalSeconds;
+                const timerEl = document.getElementById('countdownTimer'), barEl = document.getElementById('countdownBar'), timerText = document.getElementById('timerText');
+                const update = () => { const m = Math.floor(remaining / 60), s = remaining % 60; timerEl.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`; barEl.style.width = (remaining / totalSeconds * 100) + '%'; if (remaining <= 60) { timerEl.classList.add('countdown-warning'); barEl.classList.add('warning'); timerText.textContent = `${remaining} detik`; timerText.style.color = '#ef4444'; } else { timerText.textContent = `${m} menit ${s} detik`; } };
+                update();
+                this.qrTimerInterval = setInterval(() => { remaining--; update(); if (remaining <= 0) { clearInterval(this.qrTimerInterval); this.qrTimerInterval = null; modal.remove(); AppUtils.showToast('QR Code kedaluwarsa!', 'error'); } }, 1000);
+                setTimeout(() => { if (this.qrTimerInterval) { clearInterval(this.qrTimerInterval); this.qrTimerInterval = null; modal.remove(); this.completePayment('qris'); } }, 8000);
+            }
+
+            // ==================== VA MODAL (Popup) ====================
+            showVAModal() {
+                const vaNumber = AppUtils.generateVANumber(this.selectedBank, this.currentCustomerId);
+                const modal = document.createElement('div'); modal.className = 'modal-overlay'; modal.id = 'vaModal';
+                modal.innerHTML = `<div class="modal-content">
+                    <h3 style="color:var(--text-primary);margin-bottom:6px;">🏦 Virtual Account ${this.selectedBank}</h3>
+                    <p style="color:var(--text-muted);font-size:0.88rem;">Silakan transfer ke nomor VA di bawah ini</p>
+                    <div class="code-display">
+                        <p style="color:var(--text-muted);font-size:0.8rem;margin-bottom:6px;">Nomor Virtual Account ${this.selectedBank}</p>
+                        <div class="code-number">${vaNumber}</div>
+                        <button class="copy-btn" onclick="navigator.clipboard.writeText('${vaNumber}');AppUtils.showToast('VA tersalin!','success')"><i class="fas fa-copy"></i> Salin VA</button>
+                    </div>
+                    <p style="color:var(--text-muted);font-size:0.8rem;">Total: <strong style="color:#22d3ee;">${AppUtils.formatCurrency(this.currentBillData.totalAmount)}</strong></p>
+                    <button class="btn-simulate-pay" id="vaConfirmBtn" onclick="billApp.confirmVAPayment('${vaNumber}')"><i class="fas fa-check-circle"></i> Konfirmasi Pembayaran</button>
+                </div>`;
+                document.body.appendChild(modal);
+                modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+            }
+            async confirmVAPayment(vaNumber) {
+                const btn = document.getElementById('vaConfirmBtn'); if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memverifikasi...'; }
+                await new Promise(r => setTimeout(r, 2500));
+                const modal = document.getElementById('vaModal'); if (modal) modal.remove();
+                this.completePayment('virtualAccount', vaNumber);
+            }
+
+            // ==================== TELLER MODAL (Popup) ====================
+            showTellerModal() {
+                const tellerCode = AppUtils.generateTellerCode();
+                const modal = document.createElement('div'); modal.className = 'modal-overlay'; modal.id = 'tellerModal';
+                modal.innerHTML = `<div class="modal-content">
+                    <h3 style="color:var(--text-primary);margin-bottom:6px;">🏪 Bayar di ${this.selectedTeller.name}</h3>
+                    <p style="color:var(--text-muted);font-size:0.88rem;">Tunjukkan kode pembayaran ini ke kasir</p>
+                    <div class="code-display">
+                        <p style="color:var(--text-muted);font-size:0.8rem;margin-bottom:6px;">Kode Pembayaran ${this.selectedTeller.name}</p>
+                        <div class="code-number">${tellerCode}</div>
+                        <button class="copy-btn" onclick="navigator.clipboard.writeText('${tellerCode}');AppUtils.showToast('Kode tersalin!','success')"><i class="fas fa-copy"></i> Salin Kode</button>
+                    </div>
+                    <p style="color:var(--text-muted);font-size:0.8rem;">Total: <strong style="color:#22d3ee;">${AppUtils.formatCurrency(this.currentBillData.totalAmount)}</strong></p>
+                    <button class="btn-simulate-pay" id="tellerConfirmBtn" onclick="billApp.confirmTellerPayment('${tellerCode}')"><i class="fas fa-check-circle"></i> Konfirmasi Pembayaran</button>
+                </div>`;
+                document.body.appendChild(modal);
+                modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+            }
+            async confirmTellerPayment(tellerCode) {
+                const btn = document.getElementById('tellerConfirmBtn'); if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memverifikasi...'; }
+                await new Promise(r => setTimeout(r, 2500));
+                const modal = document.getElementById('tellerModal'); if (modal) modal.remove();
+                this.completePayment('teller', tellerCode);
+            }
+
+            // ==================== COMPLETE PAYMENT ====================
+            completePayment(method, extraData = null) {
+                this.transaction = { id: AppUtils.generateTransactionId(this.currentBillType.toUpperCase()), type: this.currentBillType, customerId: this.currentCustomerId, amount: this.currentBillData.totalAmount, date: new Date().toISOString(), status: 'success', paymentMethod: method, description: `Pembayaran ${this.currentBillType.toUpperCase()} - ${this.currentCustomerId}`, details: this.currentBillData };
+                if (method === 'virtualAccount') { this.transaction.vaNumber = extraData; this.transaction.bankName = this.selectedBank; }
+                if (method === 'teller') { this.transaction.tellerCode = extraData; this.transaction.tellerName = this.selectedTeller?.name; }
+                AppUtils.saveTransaction(this.transaction);
+                this.showSuccessPopup(this.transaction);
+                this.resetForm();
+            }
+            showSuccessPopup(transaction) {
+                const popup = document.createElement('div'); popup.className = 'success-popup';
+                popup.innerHTML = `<i class="fas fa-check-circle"></i><h3>Pembayaran Berhasil! 🎉</h3><p>${AppUtils.formatCurrency(transaction.amount)}</p><p style="font-size:0.8rem;margin-top:4px;">${transaction.description}</p>`;
+                document.body.appendChild(popup);
+                setTimeout(() => { popup.style.opacity = '0'; popup.style.transition = 'opacity 0.4s ease'; setTimeout(() => popup.remove(), 400); }, 3000);
+                popup.addEventListener('click', () => { popup.style.opacity = '0'; popup.style.transition = 'opacity 0.3s ease'; setTimeout(() => popup.remove(), 300); });
+            }
+
+            showLoading(msg) { const o = document.createElement('div'); o.className = 'loading-overlay'; o.id = 'loadingOverlay'; o.innerHTML = `<div class="loading-content"><div class="spinner"></div><p style="color:var(--text-primary);">${msg}</p></div>`; document.body.appendChild(o); }
+            hideLoading() { const o = document.getElementById('loadingOverlay'); if (o) { o.style.opacity = '0'; setTimeout(() => o.remove(), 300); } }
+            initMobileMenu() { const toggleBtn = document.getElementById('mobileMenuToggle'), sidebar = document.getElementById('sidebar'), overlay = document.getElementById('dropdownOverlay'); toggleBtn.addEventListener('click', () => { sidebar.classList.toggle('open'); toggleBtn.querySelector('i').className = sidebar.classList.contains('open') ? 'fas fa-times' : 'fas fa-bars'; overlay.classList.toggle('show', sidebar.classList.contains('open')); }); overlay.addEventListener('click', () => { sidebar.classList.remove('open'); toggleBtn.querySelector('i').className = 'fas fa-bars'; overlay.classList.remove('show'); closeUserDropdown(); }); }
+        }
+
+        let billApp;
+        document.addEventListener('DOMContentLoaded', () => { initParticleBackground(); billApp = new BillPaymentApp(); });
+    </script>
+</body>
+</html>
