@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+    <title>Biaya Kuliah - BayarBayar | Solusi Pembayaran Premium</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <style>
+        :root {
+            --cyan: #22d3ee; --blue: #2563eb; --purple: #9333ea;
+            --dark-bg: #020617; --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08); --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.8); --text-muted: rgba(255, 255, 255, 0.5);
+            --card-bg: rgba(255, 255, 255, 0.03); --card-border: rgba(255, 255, 255, 0.08);
+            --hover-bg: rgba(34, 211, 238, 0.08); --input-bg: rgba(255, 255, 255, 0.05);
+            --input-border: rgba(255, 255, 255, 0.1); --shadow-color: rgba(0, 0, 0, 0.5);
+            --sidebar-bg: rgba(2, 6, 23, 0.95); --dropdown-bg: rgba(15, 23, 42, 0.98);
+            --divider-color: rgba(255, 255, 255, 0.08); --badge-bg: rgba(255, 255, 255, 0.06);
+            --stat-bg: rgba(255, 255, 255, 0.04);
+        }
+
+        [data-theme="light"] {
+            --dark-bg: #f8fafc; --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(0, 0, 0, 0.08); --text-primary: #0f172a;
+            --text-secondary: rgba(15, 23, 42, 0.75); --text-muted: rgba(15, 23, 42, 0.45);
+            --card-bg: rgba(255, 255, 255, 0.85); --card-border: rgba(0, 0, 0, 0.06);
+            --hover-bg: rgba(34, 211, 238, 0.08); --input-bg: rgba(255, 255, 255, 0.9);
+            --input-border: rgba(0, 0, 0, 0.1); --shadow-color: rgba(0, 0, 0, 0.06);
+            --sidebar-bg: rgba(255, 255, 255, 0.95); --dropdown-bg: rgba(255, 255, 255, 0.98);
+            --divider-color: rgba(0, 0, 0, 0.06); --badge-bg: rgba(0, 0, 0, 0.04);
+            --stat-bg: rgba(0, 0, 0, 0.03);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--dark-bg); font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: var(--text-primary); min-height: 100vh; overflow-x: hidden; transition: background 0.3s ease, color 0.3s ease; }
+        #particleCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: 0.7; transition: opacity 0.3s ease; }
+        [data-theme="light"] #particleCanvas { opacity: 0.25; }
+
+        .theme-toggle { position: fixed; bottom: 30px; right: 30px; z-index: 999; width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #22d3ee, #9333ea); border: none; color: white; cursor: pointer; font-size: 1.2rem; box-shadow: 0 8px 25px rgba(34, 211, 238, 0.4); transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; }
+        .theme-toggle:hover { transform: scale(1.1); box-shadow: 0 12px 30px rgba(34, 211, 238, 0.6); }
+
+        /* SIDEBAR */
+        .sidebar { position: fixed; left: 0; top: 0; height: 100vh; width: 260px; background: var(--sidebar-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-right: 1px solid rgba(34, 211, 238, 0.1); z-index: 1000; padding: 20px; display: flex; flex-direction: column; transition: all 0.3s ease; }
+        [data-theme="light"] .sidebar { border-right: 1px solid rgba(0, 0, 0, 0.08); }
+        .sidebar-logo { display: flex; align-items: center; gap: 14px; padding: 10px 0 30px; text-decoration: none; }
+        .logo-icon { width: 48px; height: 48px; background: linear-gradient(135deg, #22d3ee, #9333ea); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; color: white; box-shadow: 0 8px 20px rgba(34, 211, 238, 0.4); flex-shrink: 0; }
+        .sidebar-brand { font-size: 1.5rem; font-weight: 700; background: linear-gradient(to right, #22d3ee, #2563eb, #9333ea); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: -0.5px; }
+        .sidebar-nav { list-style: none; padding: 0; flex: 1; }
+        .sidebar-nav li { margin-bottom: 5px; }
+        .sidebar-nav a { display: flex; align-items: center; gap: 12px; padding: 12px 16px; color: var(--text-secondary); text-decoration: none; border-radius: 10px; transition: all 0.3s ease; font-size: 0.9rem; }
+        .sidebar-nav a:hover, .sidebar-nav a.active { background: rgba(34, 211, 238, 0.1); color: #22d3ee; }
+        .sidebar-nav a.active { border-left: 3px solid #22d3ee; }
+        .sidebar-nav i { width: 20px; text-align: center; font-size: 1.1rem; }
+        .sidebar-footer { border-top: 1px solid var(--divider-color); padding-top: 15px; position: relative; }
+        .user-info-container { position: relative; }
+        .user-info-trigger { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--glass-border); border-radius: 12px; cursor: pointer; transition: all 0.3s ease; width: 100%; }
+        [data-theme="light"] .user-info-trigger { background: rgba(0, 0, 0, 0.03); border: 1px solid rgba(0, 0, 0, 0.08); }
+        .user-info-trigger:hover { background: var(--hover-bg); border-color: rgba(34, 211, 238, 0.25); }
+        .user-info-trigger.active { border-color: rgba(34, 211, 238, 0.4); background: rgba(34, 211, 238, 0.06); }
+        .user-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #22d3ee, #9333ea); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem; color: white; flex-shrink: 0; box-shadow: 0 4px 15px rgba(34, 211, 238, 0.3); }
+        .user-details { flex: 1; min-width: 0; }
+        .user-name { font-size: 0.85rem; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .user-email { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .user-dropdown-arrow { color: var(--text-muted); font-size: 0.7rem; transition: transform 0.3s ease; }
+        .user-info-trigger.active .user-dropdown-arrow { transform: rotate(180deg); }
+        .user-dropdown { position: absolute; bottom: calc(100% + 8px); left: 0; right: 0; background: var(--dropdown-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 16px; padding: 8px; opacity: 0; visibility: hidden; transform: translateY(10px); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 20px 40px var(--shadow-color); z-index: 1001; }
+        .user-dropdown.show { opacity: 1; visibility: visible; transform: translateY(0); }
+        .user-dropdown-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; color: var(--text-secondary); text-decoration: none; border-radius: 10px; transition: all 0.2s ease; font-size: 0.85rem; cursor: pointer; border: none; background: none; width: 100%; text-align: left; font-family: inherit; }
+        .user-dropdown-item:hover { background: var(--hover-bg); color: #22d3ee; }
+        .user-dropdown-item.danger:hover { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+        .dropdown-divider { height: 1px; background: var(--divider-color); margin: 6px 0; }
+        .dropdown-user-info { padding: 10px 14px; margin-bottom: 4px; }
+        .dropdown-user-name { font-size: 0.9rem; font-weight: 600; color: var(--text-primary); }
+        .dropdown-user-type { font-size: 0.7rem; padding: 3px 10px; border-radius: 10px; display: inline-block; margin-top: 4px; font-weight: 500; }
+        .dropdown-user-type.premium { background: rgba(245, 158, 11, 0.15); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.25); }
+        .dropdown-user-type.basic { background: rgba(34, 211, 238, 0.15); color: #22d3ee; border: 1px solid rgba(34, 211, 238, 0.25); }
+        .dropdown-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 999; display: none; background: transparent; }
+        .dropdown-overlay.show { display: block; }
+
+        /* MAIN CONTENT */
+        .main-content { margin-left: 260px; padding: 30px; position: relative; z-index: 1; min-height: 100vh; }
+        .page-header { margin-bottom: 25px; }
+        .page-title { font-size: 1.6rem; font-weight: 700; margin-bottom: 6px; }
+        .page-title span { background: linear-gradient(to right, #22d3ee, #9333ea); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        .page-subtitle { color: var(--text-muted); font-size: 0.9rem; }
+        .tab-nav { display: flex; gap: 5px; margin-bottom: 25px; background: var(--card-bg); border-radius: 12px; padding: 5px; width: fit-content; border: 1px solid var(--card-border); }
+        .tab-btn { padding: 10px 20px; background: transparent; border: none; border-radius: 8px; color: var(--text-secondary); cursor: pointer; transition: all 0.3s ease; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; font-family: inherit; }
+        .tab-btn.active { background: rgba(34, 211, 238, 0.15); color: #22d3ee; }
+        .tab-btn:hover:not(.active) { background: var(--hover-bg); }
+        .form-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 20px; padding: 30px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); max-width: 600px; }
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; color: var(--text-secondary); margin-bottom: 10px; font-weight: 500; font-size: 0.95rem; }
+        .form-label i { margin-right: 8px; color: #22d3ee; }
+        .form-input { width: 100%; padding: 14px 18px; background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 12px; color: var(--text-primary); font-size: 1rem; transition: all 0.3s ease; outline: none; }
+        .form-input:focus { border-color: #22d3ee; background: rgba(34, 211, 238, 0.05); box-shadow: 0 0 20px rgba(34, 211, 238, 0.1); }
+        .form-input::placeholder { color: var(--text-muted); }
+        .form-input.error { border-color: #ef4444; }
+        .error-message { color: #ef4444; font-size: 0.8rem; margin-top: 6px; display: none; }
+        .error-message.show { display: block; }
+        .btn-check { width: 100%; padding: 14px; background: linear-gradient(135deg, #22d3ee, #2563eb, #9333ea); border: none; border-radius: 12px; color: white; font-weight: 600; font-size: 1rem; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .btn-check:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(34, 211, 238, 0.4); }
+
+        .results-container { display: none; margin-top: 25px; }
+        .student-card { background: var(--card-bg); border: 1px solid rgba(34, 211, 238, 0.2); border-radius: 20px; padding: 30px; animation: fadeInUp 0.5s ease; max-width: 850px; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .student-info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
+        .info-item { padding: 14px; background: var(--badge-bg); border-radius: 10px; }
+        .info-label { color: var(--text-muted); font-size: 0.78rem; margin-bottom: 4px; }
+        .info-value { color: var(--text-primary); font-weight: 500; font-size: 0.92rem; }
+        .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 20px 0; }
+        .stat-mini { background: var(--stat-bg); padding: 14px; border-radius: 10px; text-align: center; border: 1px solid var(--card-border); }
+        .stat-mini-value { font-size: 1.2rem; font-weight: 700; }
+        .stat-mini-label { color: var(--text-muted); font-size: 0.73rem; margin-top: 2px; }
+        .table-container { overflow-x: auto; margin: 20px 0; }
+        table { width: 100%; border-collapse: collapse; }
+        thead th { padding: 14px 12px; text-align: left; border-bottom: 1px solid var(--divider-color); color: var(--text-secondary); font-weight: 500; font-size: 0.82rem; white-space: nowrap; }
+        tbody td { padding: 14px 12px; border-bottom: 1px solid var(--divider-color); color: var(--text-secondary); font-size: 0.85rem; }
+        tbody tr:hover { background: var(--hover-bg); }
+        .status-badge { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 500; white-space: nowrap; }
+        .status-badge.paid { background: rgba(16, 185, 129, 0.15); color: #10b981; }
+        .status-badge.unpaid { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+        .checkbox-custom { width: 18px; height: 18px; cursor: pointer; accent-color: #22d3ee; }
+        .tagihan-code { font-family: 'Courier New', monospace; font-size: 0.78rem; color: #22d3ee; background: rgba(34, 211, 238, 0.08); padding: 2px 8px; border-radius: 4px; }
+        .summary-box { background: var(--stat-bg); border-radius: 12px; padding: 20px; display: flex; justify-content: space-between; align-items: center; margin: 20px 0; border: 1px solid var(--card-border); }
+        .summary-label { color: var(--text-muted); font-size: 0.9rem; }
+        .summary-amount { color: #22d3ee; font-size: 1.3rem; font-weight: 700; }
+        .btn-pay { width: 100%; padding: 15px; background: linear-gradient(135deg, #22d3ee, #2563eb, #9333ea); border: none; border-radius: 12px; color: white; font-weight: 600; font-size: 1rem; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .btn-pay:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(34, 211, 238, 0.4); }
+        .btn-pay:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        .loading-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); display: flex; justify-content: center; align-items: center; z-index: 9998; backdrop-filter: blur(5px); }
+        .loading-content { background: var(--sidebar-bg); padding: 40px 50px; border-radius: 20px; text-align: center; border: 1px solid rgba(34, 211, 238, 0.2); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); }
+        .spinner { width: 48px; height: 48px; border: 3px solid rgba(34, 211, 238, 0.2); border-top-color: #22d3ee; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 16px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); display: flex; justify-content: center; align-items: center; z-index: 9999; backdrop-filter: blur(10px); }
+        .modal-content { background: var(--sidebar-bg); border: 1px solid rgba(34, 211, 238, 0.3); border-radius: 24px; padding: 35px; max-width: 450px; width: 90%; text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); animation: modalPop 0.3s ease; }
+        @keyframes modalPop { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        .code-display { background: var(--badge-bg); padding: 20px; border-radius: 14px; margin: 15px 0; }
+        .code-number { color: #22d3ee; font-size: 1.4rem; font-weight: 700; letter-spacing: 2px; font-family: 'Courier New', monospace; word-break: break-all; }
+        .copy-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: rgba(34, 211, 238, 0.15); border: 1px solid rgba(34, 211, 238, 0.3); border-radius: 8px; color: #22d3ee; cursor: pointer; font-size: 0.82rem; margin-top: 10px; transition: all 0.3s ease; font-family: inherit; }
+        .copy-btn:hover { background: rgba(34, 211, 238, 0.25); }
+        .btn-simulate-pay { width: 100%; padding: 14px; background: linear-gradient(135deg, #10b981, #059669); border: none; border-radius: 12px; color: white; font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: all 0.3s ease; margin-top: 15px; font-family: inherit; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-simulate-pay:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(16, 185, 129, 0.35); }
+        .btn-simulate-pay:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .bank-grid-modal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 15px 0; }
+        .bank-option-modal { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 12px 10px; text-align: center; cursor: pointer; transition: all 0.3s ease; font-size: 0.82rem; color: var(--text-secondary); }
+        .bank-option-modal:hover { border-color: rgba(34, 211, 238, 0.3); background: var(--hover-bg); }
+        .bank-option-modal.selected { border-color: #22d3ee; background: rgba(34, 211, 238, 0.1); color: #22d3ee; font-weight: 600; }
+
+        .success-popup { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--sidebar-bg); border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 20px; padding: 30px 40px; text-align: center; z-index: 10000; box-shadow: 0 20px 60px rgba(0,0,0,0.5); animation: popIn 0.4s ease; }
+        @keyframes popIn { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.7); } 70% { transform: translate(-50%, -50%) scale(1.05); } 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+        .success-popup i { font-size: 3rem; color: #10b981; margin-bottom: 10px; display: block; }
+        .success-popup h3 { color: var(--text-primary); margin-bottom: 6px; }
+        .success-popup p { color: var(--text-muted); font-size: 0.9rem; }
+
+        .toast-container { position: fixed; top: 20px; right: 20px; z-index: 10001; display: flex; flex-direction: column; gap: 10px; }
+        .mobile-menu-toggle { display: none; position: fixed; top: 20px; left: 20px; z-index: 1001; width: 42px; height: 42px; border-radius: 10px; background: var(--sidebar-bg); border: 1px solid var(--glass-border); color: var(--text-primary); cursor: pointer; font-size: 1.2rem; align-items: center; justify-content: center; backdrop-filter: blur(10px); box-shadow: 0 4px 15px var(--shadow-color); }
+
+        @media (max-width: 1024px) { .sidebar { width: 220px; } .main-content { margin-left: 220px; } .student-info-grid { grid-template-columns: 1fr; } .stats-row { grid-template-columns: repeat(2, 1fr); } .sidebar-brand { font-size: 1.3rem; } .logo-icon { width: 40px; height: 40px; font-size: 1.5rem; } .bank-grid-modal { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 768px) { .sidebar { transform: translateX(-100%); width: 280px; } .sidebar.open { transform: translateX(0); } .main-content { margin-left: 0; padding: 20px; } .mobile-menu-toggle { display: flex; } .stats-row { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 480px) { .form-card { padding: 20px; } .student-card { padding: 20px; } .stats-row { grid-template-columns: 1fr 1fr; } }
+    </style>
+</head>
+<body>
+    <canvas id="particleCanvas"></canvas>
+    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Dark/Light Mode"><i class="fas fa-moon" id="themeIcon"></i></button>
+    <button class="mobile-menu-toggle" id="mobileMenuToggle"><i class="fas fa-bars"></i></button>
+    <div class="toast-container" id="toastContainer"></div>
+    <div class="dropdown-overlay" id="dropdownOverlay"></div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <a href="dashboard.html" class="sidebar-logo"><div class="logo-icon"><i class="fas fa-wallet"></i></div><span class="sidebar-brand">BayarBayar</span></a>
+        <ul class="sidebar-nav">
+            <li><a href="dashboard.html"><i class="fas fa-th-large"></i> Dashboard</a></li>
+            <li><a href="bayar-tagihan.html"><i class="fas fa-file-invoice"></i> Bayar Tagihan</a></li>
+            <li><a href="biaya-kuliah.html" class="active"><i class="fas fa-graduation-cap"></i> Biaya Kuliah</a></li>
+            <li><a href="isi-pulsa.html"><i class="fas fa-mobile-alt"></i> Isi Pulsa</a></li>
+            <li><a href="riwayat.html"><i class="fas fa-history"></i> Riwayat</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <div class="user-info-container" id="userInfoContainer">
+                <div class="user-dropdown" id="userDropdown">
+                    <div class="dropdown-user-info"><div class="dropdown-user-name" id="dropdownUserName">User</div><span class="dropdown-user-type premium" id="dropdownUserType">Premium</span></div>
+                    <div class="dropdown-divider"></div>
+                    <a href="profil.html" class="user-dropdown-item"><i class="fas fa-user-circle"></i>Profil Saya</a>
+                    <a href="bantuan.html" class="user-dropdown-item"><i class="fas fa-question-circle"></i>Bantuan & FAQ</a>
+                    <div class="dropdown-divider"></div>
+                    <button class="user-dropdown-item danger" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i>Keluar</button>
+                </div>
+                <div class="user-info-trigger" id="userInfoTrigger" onclick="toggleUserDropdown()">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <div class="user-details"><div class="user-name" id="userName">User</div><div class="user-email" id="userEmail">user@email.com</div></div>
+                    <i class="fas fa-chevron-up user-dropdown-arrow"></i>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <div class="page-header"><h1 class="page-title">Biaya <span>Kuliah</span></h1><p class="page-subtitle">Cek dan bayar tagihan SPP menggunakan NIM atau kode tagihan</p></div>
+
+        <div class="tab-nav">
+            <button class="tab-btn active" data-tab="nim" onclick="switchTab('nim')"><i class="fas fa-id-card"></i> Cek via NIM</button>
+            <button class="tab-btn" data-tab="code" onclick="switchTab('code')"><i class="fas fa-barcode"></i> Cek via Kode</button>
+        </div>
+
+        <div class="form-card" id="nimForm">
+            <form id="tuitionForm" autocomplete="off">
+                <div class="form-group"><label class="form-label" for="nimInput"><i class="fas fa-id-card"></i> Nomor Induk Mahasiswa (NIM)</label><input type="text" class="form-input" id="nimInput" placeholder="Masukkan 12 digit NIM (contoh: 221011450501)" autocomplete="off"><div class="error-message" id="nimError"></div></div>
+                <button type="submit" class="btn-check"><i class="fas fa-search"></i> Lihat Tagihan Semester</button>
+            </form>
+        </div>
+
+        <div class="form-card" id="codeForm" style="display:none;">
+            <form id="codeFormInner" autocomplete="off">
+                <div class="form-group"><label class="form-label" for="codeInput"><i class="fas fa-barcode"></i> Kode Tagihan</label><input type="text" class="form-input" id="codeInput" placeholder="Masukkan kode tagihan (contoh: 986248962486438)" autocomplete="off"><div class="error-message" id="codeError"></div></div>
+                <button type="submit" class="btn-check"><i class="fas fa-search"></i> Cek Tagihan</button>
+            </form>
+        </div>
+
+        <div class="results-container" id="resultsContainer"></div>
+    </main>
+
+    <script src="../js/data.js"></script>
+    <script src="../js/utils.js"></script>
+
+    <script>
+        // ==================== PARTICLE BACKGROUND ====================
+        function initParticleBackground() {
+            const canvas = document.getElementById('particleCanvas'), ctx = canvas.getContext('2d');
+            function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+            resize(); window.addEventListener('resize', resize);
+            const particles = [], colors = ['#22d3ee', '#2563eb', '#9333ea'];
+            for (let i = 0; i < 55; i++) particles.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, size: Math.random() * 1.5 + 0.3, speedX: Math.random() * 0.35 - 0.175, speedY: Math.random() * 0.35 - 0.175, opacity: Math.random() * 0.35 + 0.1, color: colors[Math.floor(Math.random() * 3)] });
+            function animate() { ctx.clearRect(0, 0, canvas.width, canvas.height); for (let i = 0; i < particles.length; i++) { for (let j = i + 1; j < particles.length; j++) { const dx = particles[i].x - particles[j].x, dy = particles[i].y - particles[j].y, dist = Math.sqrt(dx * dx + dy * dy); if (dist < 120) { ctx.beginPath(); ctx.strokeStyle = `rgba(34, 211, 238, ${0.05 * (1 - dist / 120)})`; ctx.lineWidth = 0.35; ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[j].x, particles[j].y); ctx.stroke(); } } } particles.forEach(p => { p.x += p.speedX; p.y += p.speedY; if (p.x > canvas.width) p.x = 0; if (p.x < 0) p.x = canvas.width; if (p.y > canvas.height) p.y = 0; if (p.y < 0) p.y = canvas.height; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fillStyle = p.color; ctx.globalAlpha = p.opacity; ctx.fill(); }); requestAnimationFrame(animate); }
+            animate();
+        }
+
+        // ==================== USER DROPDOWN ====================
+        function toggleUserDropdown() { const d = document.getElementById('userDropdown'), o = document.getElementById('dropdownOverlay'), t = document.getElementById('userInfoTrigger'); const isOpen = d.classList.contains('show'); d.classList.toggle('show', !isOpen); o.classList.toggle('show', !isOpen); t.classList.toggle('active', !isOpen); }
+        function closeUserDropdown() { document.getElementById('userDropdown').classList.remove('show'); document.getElementById('dropdownOverlay').classList.remove('show'); document.getElementById('userInfoTrigger').classList.remove('active'); }
+        document.addEventListener('click', (e) => { const c = document.getElementById('userInfoContainer'); if (c && !c.contains(e.target)) closeUserDropdown(); });
+        document.getElementById('dropdownOverlay').addEventListener('click', closeUserDropdown);
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeUserDropdown(); });
+        function toggleTheme() { AppUtils.toggleTheme(); updateThemeIcon(); AppUtils.showToast('Tema diperbarui ✨', 'info', 2000); }
+        function updateThemeIcon() { const icon = document.getElementById('themeIcon'); if (icon) icon.className = AppUtils.getTheme() === 'dark' ? 'fas fa-moon' : 'fas fa-sun'; }
+        function handleLogout() { closeUserDropdown(); AppUtils.showConfirmModal('Konfirmasi Keluar', 'Yakin ingin keluar?', () => AppUtils.logout()); }
+
+        // ==================== SPP DATA MANAGER (Persistent) ====================
+        const SPPDataManager = {
+            _getKey() { return 'bayarbayar_spp_data'; },
+            
+            // Get SPP data (merge billData with localStorage overrides)
+            getData() {
+                const stored = AppUtils.getStorage(this._getKey(), {});
+                // Deep clone billData.spp
+                const data = JSON.parse(JSON.stringify(billData.spp));
+                // Apply overrides from localStorage
+                for (const [nim, overrides] of Object.entries(stored)) {
+                    if (data[nim] && overrides.installments) {
+                        for (const [id, status] of Object.entries(overrides.installments)) {
+                            const installment = data[nim].installments.find(i => i.id === parseInt(id));
+                            if (installment) {
+                                installment.status = status.status;
+                                if (status.paidDate) installment.paidDate = status.paidDate;
+                            }
+                        }
+                    }
+                    if (data[nim] && overrides.bills) {
+                        for (const [code, status] of Object.entries(overrides.bills)) {
+                            if (data[nim].bills && data[nim].bills[code]) {
+                                data[nim].bills[code].status = status.status;
+                            }
+                        }
+                    }
+                }
+                return data;
+            },
+
+            // Update installment status
+            updateInstallment(nim, installmentIds) {
+                const stored = AppUtils.getStorage(this._getKey(), {});
+                if (!stored[nim]) stored[nim] = { installments: {}, bills: {} };
+                if (!stored[nim].installments) stored[nim].installments = {};
+                
+                installmentIds.forEach(id => {
+                    stored[nim].installments[id] = {
+                        status: 'paid',
+                        paidDate: new Date().toISOString()
+                    };
+                });
+                
+                // Also update related bills
+                const bills = billData.spp[nim]?.bills || {};
+                for (const [code, bill] of Object.entries(bills)) {
+                    if (installmentIds.includes(bill.id)) {
+                        if (!stored[nim].bills) stored[nim].bills = {};
+                        stored[nim].bills[code] = { status: 'paid' };
+                    }
+                }
+                
+                AppUtils.setStorage(this._getKey(), stored);
+            },
+
+            // Update single bill status
+            updateBill(nim, billCode) {
+                const stored = AppUtils.getStorage(this._getKey(), {});
+                if (!stored[nim]) stored[nim] = { installments: {}, bills: {} };
+                if (!stored[nim].bills) stored[nim].bills = {};
+                stored[nim].bills[billCode] = { status: 'paid' };
+                
+                // Also update related installment
+                const bill = billData.spp[nim]?.bills?.[billCode];
+                if (bill && bill.id) {
+                    if (!stored[nim].installments) stored[nim].installments = {};
+                    stored[nim].installments[bill.id] = {
+                        status: 'paid',
+                        paidDate: new Date().toISOString()
+                    };
+                }
+                
+                AppUtils.setStorage(this._getKey(), stored);
+            }
+        };
+
+        // ==================== TUITION APP ====================
+        class TuitionApp {
+            constructor() { this.currentTab = 'nim'; this.selectedBank = null; this.init(); }
+            init() { const user = AppUtils.getUser(); if (!user) { window.location.href = 'login.html'; return; } this.updateUserInfo(user); this.setupForms(); this.initMobileMenu(); updateThemeIcon(); }
+            updateUserInfo(user) { document.getElementById('userAvatar').textContent = user.avatar || 'U'; document.getElementById('userName').textContent = user.name; document.getElementById('userEmail').textContent = user.email; document.getElementById('dropdownUserName').textContent = user.name; const typeEl = document.getElementById('dropdownUserType'); typeEl.textContent = user.memberType || 'Basic'; typeEl.className = `dropdown-user-type ${(user.memberType || 'basic').toLowerCase()}`; }
+            setupForms() { document.getElementById('tuitionForm').addEventListener('submit', (e) => { e.preventDefault(); this.checkByNIM(); }); document.getElementById('codeFormInner').addEventListener('submit', (e) => { e.preventDefault(); this.checkByCode(); }); }
+
+            switchTab(tab) { this.currentTab = tab; document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active')); document.querySelector(`[data-tab="${tab}"]`).classList.add('active'); document.getElementById('nimForm').style.display = tab === 'nim' ? 'block' : 'none'; document.getElementById('codeForm').style.display = tab === 'code' ? 'block' : 'none'; document.getElementById('resultsContainer').style.display = 'none'; }
+
+            async checkByNIM() {
+                const nim = document.getElementById('nimInput').value.trim(), errorDiv = document.getElementById('nimError'); errorDiv.classList.remove('show');
+                const validation = AppUtils.validateNIM(nim); if (!validation.valid) { errorDiv.textContent = validation.message; errorDiv.classList.add('show'); return; }
+                this.showLoading('Mengecek data mahasiswa...'); await new Promise(r => setTimeout(r, 1500));
+                
+                // Use persistent data
+                const sppData = SPPDataManager.getData();
+                const studentData = sppData[validation.nim];
+                
+                this.hideLoading();
+                if (studentData) { this.displayTuitionDetails(studentData, validation.nim); AppUtils.showToast('Data ditemukan!', 'success'); }
+                else { errorDiv.textContent = 'NIM tidak terdaftar'; errorDiv.classList.add('show'); AppUtils.showToast('NIM tidak ditemukan', 'error'); }
+            }
+
+            async checkByCode() {
+                const code = document.getElementById('codeInput').value.trim(), errorDiv = document.getElementById('codeError'); errorDiv.classList.remove('show');
+                if (!code || code.length < 10) { errorDiv.textContent = 'Kode tagihan tidak valid (min 10 karakter)'; errorDiv.classList.add('show'); return; }
+                this.showLoading('Mengecek tagihan...'); await new Promise(r => setTimeout(r, 1500));
+                
+                // Use persistent data
+                const sppData = SPPDataManager.getData();
+                let foundBill = null, foundStudent = null, foundNIM = null;
+                
+                for (const [nim, data] of Object.entries(sppData)) {
+                    if (data.bills && data.bills[code]) {
+                        foundBill = data.bills[code];
+                        foundStudent = data;
+                        foundNIM = nim;
+                        break;
+                    }
+                }
+                
+                this.hideLoading();
+                if (foundBill && foundBill.status !== 'paid') {
+                    this.displaySingleBill(foundBill, foundStudent, foundNIM, code);
+                    AppUtils.showToast('Tagihan ditemukan!', 'success');
+                } else if (foundBill && foundBill.status === 'paid') {
+                    errorDiv.textContent = 'Tagihan ini sudah lunas';
+                    errorDiv.classList.add('show');
+                    AppUtils.showToast('Tagihan sudah lunas', 'warning');
+                } else {
+                    errorDiv.textContent = 'Kode tagihan tidak ditemukan';
+                    errorDiv.classList.add('show');
+                    AppUtils.showToast('Kode tagihan tidak ditemukan', 'error');
+                }
+            }
+
+            displayTuitionDetails(data, nim) {
+                const container = document.getElementById('resultsContainer'); container.style.display = 'block';
+                const paidCount = data.installments.filter(i => i.status === 'paid').length;
+                const unpaidCount = data.installments.filter(i => i.status === 'unpaid').length;
+                const totalUnpaid = data.installments.filter(i => i.status === 'unpaid').reduce((s, i) => s + i.amount, 0);
+
+                // Get bill codes from original billData (static reference)
+                const originalBills = billData.spp[nim]?.bills || {};
+                const getBillCode = (installmentId) => {
+                    for (const [code, bill] of Object.entries(originalBills)) {
+                        if (bill.id === installmentId) return code;
+                    }
+                    return '9' + String(installmentId).padStart(2, '0') + String(nim).slice(0, 6) + String(Math.floor(Math.random() * 900 + 100));
+                };
+
+                container.innerHTML = `
+                <div class="student-card">
+                    <h3 style="color:var(--text-primary);margin-bottom:18px;"><i class="fas fa-user-graduate me-2" style="color:#22d3ee;"></i>Informasi Mahasiswa</h3>
+                    <div class="student-info-grid">
+                        <div class="info-item"><div class="info-label">Nama</div><div class="info-value">${data.studentName}</div></div>
+                        <div class="info-item"><div class="info-label">NIM</div><div class="info-value">${nim}</div></div>
+                        <div class="info-item"><div class="info-label">Fakultas</div><div class="info-value">${data.faculty}</div></div>
+                        <div class="info-item"><div class="info-label">Jurusan</div><div class="info-value">${data.department}</div></div>
+                        <div class="info-item"><div class="info-label">Semester</div><div class="info-value">${data.semester}</div></div>
+                        <div class="info-item"><div class="info-label">Tahun Akademik</div><div class="info-value">${data.academicYear}</div></div>
+                    </div>
+                    <div class="stats-row">
+                        <div class="stat-mini"><div class="stat-mini-value" style="color:#22d3ee;">${data.installments.length}</div><div class="stat-mini-label">Total Cicilan</div></div>
+                        <div class="stat-mini"><div class="stat-mini-value" style="color:#10b981;">${paidCount}</div><div class="stat-mini-label">Lunas</div></div>
+                        <div class="stat-mini"><div class="stat-mini-value" style="color:#f59e0b;">${unpaidCount}</div><div class="stat-mini-label">Belum Lunas</div></div>
+                        <div class="stat-mini"><div class="stat-mini-value" style="color:#ef4444;">${AppUtils.formatCurrency(totalUnpaid)}</div><div class="stat-mini-label">Sisa Tagihan</div></div>
+                    </div>
+                    <h4 style="color:var(--text-primary);margin-bottom:12px;"><i class="fas fa-list me-2" style="color:#22d3ee;"></i>Daftar Cicilan</h4>
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th>No</th><th>No. Tagihan</th><th>Deskripsi</th><th>Jumlah</th><th>Jatuh Tempo</th><th>Status</th><th>Pilih</th></tr></thead>
+                            <tbody>${data.installments.map(i => {
+                                const billCode = getBillCode(i.id);
+                                const isPaid = i.status === 'paid';
+                                return `<tr>
+                                    <td>${i.id}</td>
+                                    <td><span class="tagihan-code">${billCode}</span></td>
+                                    <td>${i.description}</td>
+                                    <td style="font-weight:600;">${AppUtils.formatCurrency(i.amount)}</td>
+                                    <td>${AppUtils.formatDate(i.dueDate)}</td>
+                                    <td><span class="status-badge ${i.status}">${isPaid ? '✓ Lunas' + (i.paidDate ? ' (' + AppUtils.formatDateShort(i.paidDate) + ')' : '') : '⏳ Belum'}</span></td>
+                                    <td>${!isPaid ? `<input type="checkbox" class="checkbox-custom tuition-cb" data-id="${i.id}" data-amount="${i.amount}" data-code="${billCode}" data-desc="${i.description.replace(/"/g, '&quot;')}" onchange="tuitionApp.updateTotal()">` : '-'}</td>
+                                </tr>`;
+                            }).join('')}</tbody>
+                        </table>
+                    </div>
+                    <div class="summary-box"><span class="summary-label"><i class="fas fa-shopping-cart me-2"></i>Total Terpilih</span><span class="summary-amount" id="totalSelected">Rp 0</span></div>
+                    <button class="btn-pay" id="payBtn" disabled onclick="tuitionApp.showVAModal()"><i class="fas fa-lock"></i> Bayar Cicilan Terpilih</button>
+                </div>`;
+                container.scrollIntoView({ behavior: 'smooth' });
+            }
+
+            displaySingleBill(bill, student, nim, billCode) {
+                const container = document.getElementById('resultsContainer'); container.style.display = 'block';
+                container.innerHTML = `
+                <div class="student-card">
+                    <h3 style="color:var(--text-primary);margin-bottom:18px;"><i class="fas fa-receipt me-2" style="color:#22d3ee;"></i>Detail Tagihan</h3>
+                    <div class="student-info-grid">
+                        <div class="info-item"><div class="info-label">Nama</div><div class="info-value">${student.studentName}</div></div>
+                        <div class="info-item"><div class="info-label">NIM</div><div class="info-value">${nim}</div></div>
+                        <div class="info-item"><div class="info-label">Kode Tagihan</div><div class="info-value"><span class="tagihan-code">${billCode}</span></div></div>
+                        <div class="info-item"><div class="info-label">Deskripsi</div><div class="info-value">${bill.description}</div></div>
+                        <div class="info-item"><div class="info-label">Jenis</div><div class="info-value">${bill.billType || 'SPP'}</div></div>
+                        <div class="info-item"><div class="info-label">Semester</div><div class="info-value">${bill.semesterCode || student.semester}</div></div>
+                    </div>
+                    <div class="summary-box"><span class="summary-label">Total Tagihan</span><span class="summary-amount">${AppUtils.formatCurrency(bill.amount)}</span></div>
+                    <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span style="color:var(--text-muted)">Jatuh Tempo</span><span style="color:#f59e0b;">${AppUtils.formatDate(bill.dueDate)}</span></div>
+                    <div style="display:flex;justify-content:space-between;margin-bottom:15px;"><span style="color:var(--text-muted)">Status</span><span class="status-badge ${bill.status}">${bill.status === 'paid' ? '✓ Lunas' : '⏳ Belum Lunas'}</span></div>
+                    ${bill.status === 'unpaid' ? `<button class="btn-pay" onclick="tuitionApp.showSingleBankModal(${bill.id}, ${bill.amount}, '${nim}', '${billCode}')"><i class="fas fa-lock"></i> Bayar Tagihan Ini</button>` : ''}
+                </div>`;
+                container.scrollIntoView({ behavior: 'smooth' });
+            }
+
+            updateTotal() {
+                const cbs = document.querySelectorAll('.tuition-cb:checked'); let total = 0;
+                cbs.forEach(cb => total += parseInt(cb.dataset.amount));
+                document.getElementById('totalSelected').textContent = AppUtils.formatCurrency(total);
+                document.getElementById('payBtn').disabled = cbs.length === 0;
+            }
+
+            // ==================== BANK SELECTION MODAL ====================
+            showVAModal() {
+                const cbs = document.querySelectorAll('.tuition-cb:checked');
+                if (cbs.length === 0) { AppUtils.showToast('Pilih cicilan!', 'warning'); return; }
+                const total = Array.from(cbs).reduce((s, cb) => s + parseInt(cb.dataset.amount), 0);
+                const selectedData = Array.from(cbs).map(cb => ({ id: cb.dataset.id, code: cb.dataset.code, desc: cb.dataset.desc, amount: cb.dataset.amount }));
+                const nim = document.getElementById('nimInput')?.value || '';
+                this.showBankModal(total, selectedData, nim, null);
+            }
+
+            showSingleBankModal(billId, amount, nim, billCode) {
+                const selectedData = [{ id: billId, code: billCode, desc: `Cicilan #${billId}`, amount: amount }];
+                this.showBankModal(amount, selectedData, nim, billCode);
+            }
+
+            showBankModal(total, selectedData, nim, billCode) {
+                const banks = ['BCA', 'BNI', 'Mandiri', 'BRI', 'CIMB Niaga', 'Permata'];
+                const modal = document.createElement('div'); modal.className = 'modal-overlay'; modal.id = 'bankModal';
+                modal.innerHTML = `
+                <div class="modal-content">
+                    <h3 style="color:var(--text-primary);margin-bottom:6px;">🏦 Pilih Bank Pembayaran</h3>
+                    <p style="color:var(--text-muted);font-size:0.88rem;">Pilih bank untuk generate Virtual Account</p>
+                    <div style="background:var(--badge-bg);padding:12px;border-radius:10px;margin:12px 0;text-align:left;">
+                        <p style="color:var(--text-muted);font-size:0.8rem;">Detail Pembayaran:</p>
+                        ${selectedData.map(d => `<p style="color:var(--text-secondary);font-size:0.82rem;margin:2px 0;">• ${d.desc} - <strong>${AppUtils.formatCurrency(parseInt(d.amount))}</strong> <span class="tagihan-code">${d.code}</span></p>`).join('')}
+                        <p style="color:#22d3ee;font-weight:700;margin-top:6px;">Total: ${AppUtils.formatCurrency(total)}</p>
+                    </div>
+                    <div class="bank-grid-modal">${banks.map(bank => `<div class="bank-option-modal" data-bank="${bank}" onclick="tuitionApp.selectBank('${bank}', this)">🏦 ${bank}</div>`).join('')}</div>
+                    <button class="btn-simulate-pay" id="generateVABtn" disabled onclick="tuitionApp.generateVA('${total}', '${nim}', '${billCode || ''}', [${selectedData.map(d => d.id).join(',')}])"><i class="fas fa-check-circle"></i> Generate Virtual Account</button>
+                    <button style="width:100%;padding:10px;background:transparent;border:1px solid var(--card-border);border-radius:10px;color:var(--text-secondary);cursor:pointer;margin-top:8px;font-family:inherit;" onclick="this.closest('.modal-overlay').remove()">Batal</button>
+                </div>`;
+                document.body.appendChild(modal);
+                modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+            }
+
+            selectBank(bank, el) {
+                this.selectedBank = bank;
+                document.querySelectorAll('.bank-option-modal').forEach(b => b.classList.remove('selected'));
+                el.classList.add('selected');
+                document.getElementById('generateVABtn').disabled = false;
+            }
+
+            generateVA(total, nim, billCode, installmentIds) {
+                if (!this.selectedBank) { AppUtils.showToast('Pilih bank terlebih dahulu', 'warning'); return; }
+                const customerId = billCode || nim || 'SPP' + Date.now();
+                const vaNumber = AppUtils.generateVANumber(this.selectedBank, customerId);
+
+                const bankModal = document.getElementById('bankModal'); if (bankModal) bankModal.remove();
+
+                const modal = document.createElement('div'); modal.className = 'modal-overlay'; modal.id = 'vaModal';
+                modal.innerHTML = `
+                <div class="modal-content">
+                    <h3 style="color:var(--text-primary);margin-bottom:6px;">🏦 Virtual Account ${this.selectedBank}</h3>
+                    <p style="color:var(--text-muted);font-size:0.88rem;">Silakan transfer ke nomor VA di bawah ini</p>
+                    <div class="code-display">
+                        <p style="color:var(--text-muted);font-size:0.8rem;margin-bottom:6px;">Nomor Virtual Account ${this.selectedBank}</p>
+                        <div class="code-number">${vaNumber}</div>
+                        <button class="copy-btn" onclick="navigator.clipboard.writeText('${vaNumber}');AppUtils.showToast('VA tersalin!','success')"><i class="fas fa-copy"></i> Salin VA</button>
+                    </div>
+                    <p style="color:var(--text-muted);font-size:0.8rem;">Total: <strong style="color:#22d3ee;">${AppUtils.formatCurrency(parseInt(total))}</strong></p>
+                    <button class="btn-simulate-pay" id="confirmVABtn" onclick="tuitionApp.confirmPayment('${vaNumber}', '${total}', '${this.selectedBank}', '${nim}', '${billCode}', [${installmentIds}])"><i class="fas fa-check-circle"></i> Konfirmasi Pembayaran</button>
+                </div>`;
+                document.body.appendChild(modal);
+                modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+            }
+
+            async confirmPayment(vaNumber, total, bankName, nim, billCode, installmentIds) {
+                const btn = document.getElementById('confirmVABtn'); if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memverifikasi...'; }
+                await new Promise(r => setTimeout(r, 2500));
+
+                const vaModal = document.getElementById('vaModal'); if (vaModal) vaModal.remove();
+
+                // UPDATE PERSISTENT DATA
+                if (billCode) {
+                    // Single bill payment
+                    SPPDataManager.updateBill(nim, billCode);
+                } else {
+                    // Multiple installments payment
+                    SPPDataManager.updateInstallment(nim, installmentIds);
+                }
+
+                // Save transaction
+                const tx = {
+                    id: AppUtils.generateTransactionId('SPP'), type: 'spp', customerId: nim,
+                    amount: parseInt(total), date: new Date().toISOString(), status: 'success',
+                    paymentMethod: 'virtualAccount', vaNumber: vaNumber, bankName: bankName,
+                    description: `Pembayaran SPP - ${installmentIds.length} cicilan`,
+                    installments: installmentIds
+                };
+                AppUtils.saveTransaction(tx);
+
+                // Refresh display
+                if (billCode) {
+                    // Re-check by code
+                    const sppData = SPPDataManager.getData();
+                    let foundBill = null, foundStudent = null, foundNIM = null;
+                    for (const [n, data] of Object.entries(sppData)) {
+                        if (data.bills && data.bills[billCode]) {
+                            foundBill = data.bills[billCode]; foundStudent = data; foundNIM = n; break;
+                        }
+                    }
+                    if (foundBill) this.displaySingleBill(foundBill, foundStudent, foundNIM, billCode);
+                } else {
+                    // Re-check by NIM
+                    const sppData = SPPDataManager.getData();
+                    const studentData = sppData[nim];
+                    if (studentData) this.displayTuitionDetails(studentData, nim);
+                }
+
+                this.showSuccessPopup(tx);
+            }
+
+            showSuccessPopup(tx) {
+                const popup = document.createElement('div'); popup.className = 'success-popup';
+                popup.innerHTML = `<i class="fas fa-check-circle"></i><h3>Pembayaran Berhasil! 🎉</h3><p>${AppUtils.formatCurrency(tx.amount)}</p><p style="font-size:0.8rem;margin-top:4px;">${tx.description}</p>`;
+                document.body.appendChild(popup);
+                setTimeout(() => { popup.style.opacity = '0'; popup.style.transition = 'opacity 0.4s ease'; setTimeout(() => popup.remove(), 400); }, 3000);
+                popup.addEventListener('click', () => { popup.style.opacity = '0'; popup.style.transition = 'opacity 0.3s ease'; setTimeout(() => popup.remove(), 300); });
+            }
+
+            showLoading(msg) { const o = document.createElement('div'); o.className = 'loading-overlay'; o.id = 'loadingOverlay'; o.innerHTML = `<div class="loading-content"><div class="spinner"></div><p style="color:var(--text-primary);">${msg}</p></div>`; document.body.appendChild(o); }
+            hideLoading() { const o = document.getElementById('loadingOverlay'); if (o) { o.style.opacity = '0'; setTimeout(() => o.remove(), 300); } }
+            initMobileMenu() { const toggleBtn = document.getElementById('mobileMenuToggle'), sidebar = document.getElementById('sidebar'), overlay = document.getElementById('dropdownOverlay'); toggleBtn.addEventListener('click', () => { sidebar.classList.toggle('open'); toggleBtn.querySelector('i').className = sidebar.classList.contains('open') ? 'fas fa-times' : 'fas fa-bars'; overlay.classList.toggle('show', sidebar.classList.contains('open')); }); overlay.addEventListener('click', () => { sidebar.classList.remove('open'); toggleBtn.querySelector('i').className = 'fas fa-bars'; overlay.classList.remove('show'); closeUserDropdown(); }); }
+        }
+
+        let tuitionApp;
+        document.addEventListener('DOMContentLoaded', () => { initParticleBackground(); tuitionApp = new TuitionApp(); window.switchTab = (tab) => tuitionApp.switchTab(tab); });
+    </script>
+</body>
+</html>

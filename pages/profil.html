@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+    <title>Profil Saya - BayarBayar | Solusi Pembayaran Premium</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <style>
+        :root {
+            --cyan: #22d3ee;
+            --blue: #2563eb;
+            --purple: #9333ea;
+            --dark-bg: #020617;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.8);
+            --text-muted: rgba(255, 255, 255, 0.5);
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --hover-bg: rgba(34, 211, 238, 0.08);
+            --input-bg: rgba(255, 255, 255, 0.05);
+            --input-border: rgba(255, 255, 255, 0.1);
+            --shadow-color: rgba(0, 0, 0, 0.5);
+            --sidebar-bg: rgba(2, 6, 23, 0.95);
+            --dropdown-bg: rgba(15, 23, 42, 0.98);
+            --divider-color: rgba(255, 255, 255, 0.08);
+            --badge-bg: rgba(255, 255, 255, 0.06);
+            --stat-bg: rgba(255, 255, 255, 0.04);
+        }
+
+        [data-theme="light"] {
+            --dark-bg: #f8fafc;
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(0, 0, 0, 0.08);
+            --text-primary: #0f172a;
+            --text-secondary: rgba(15, 23, 42, 0.75);
+            --text-muted: rgba(15, 23, 42, 0.45);
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --card-border: rgba(0, 0, 0, 0.06);
+            --hover-bg: rgba(34, 211, 238, 0.08);
+            --input-bg: rgba(255, 255, 255, 0.9);
+            --input-border: rgba(0, 0, 0, 0.1);
+            --shadow-color: rgba(0, 0, 0, 0.06);
+            --sidebar-bg: rgba(255, 255, 255, 0.95);
+            --dropdown-bg: rgba(255, 255, 255, 0.98);
+            --divider-color: rgba(0, 0, 0, 0.06);
+            --badge-bg: rgba(0, 0, 0, 0.04);
+            --stat-bg: rgba(0, 0, 0, 0.03);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--dark-bg);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        #particleCanvas { 
+            position: fixed; top: 0; left: 0; 
+            width: 100%; height: 100%; 
+            z-index: 0; pointer-events: none; 
+            opacity: 0.7; transition: opacity 0.3s ease;
+        }
+        [data-theme="light"] #particleCanvas { opacity: 0.25; }
+
+        .theme-toggle {
+            position: fixed; bottom: 30px; right: 30px; z-index: 999;
+            width: 50px; height: 50px; border-radius: 50%;
+            background: linear-gradient(135deg, #22d3ee, #9333ea);
+            border: none; color: white; cursor: pointer; font-size: 1.2rem;
+            box-shadow: 0 8px 25px rgba(34, 211, 238, 0.4);
+            transition: all 0.3s ease;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .theme-toggle:hover { transform: scale(1.1); box-shadow: 0 12px 30px rgba(34, 211, 238, 0.6); }
+
+        /* ==================== SIDEBAR ==================== */
+        .sidebar {
+            position: fixed; left: 0; top: 0; height: 100vh; width: 260px;
+            background: var(--sidebar-bg);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(34, 211, 238, 0.1);
+            z-index: 1000; padding: 20px;
+            display: flex; flex-direction: column;
+            transition: all 0.3s ease;
+        }
+        [data-theme="light"] .sidebar { border-right: 1px solid rgba(0, 0, 0, 0.08); }
+
+        .sidebar-logo { display: flex; align-items: center; gap: 14px; padding: 10px 0 30px; text-decoration: none; }
+        .logo-icon {
+            width: 48px; height: 48px;
+            background: linear-gradient(135deg, #22d3ee, #9333ea);
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.8rem; color: white;
+            box-shadow: 0 8px 20px rgba(34, 211, 238, 0.4);
+            flex-shrink: 0;
+        }
+        .sidebar-brand {
+            font-size: 1.5rem; font-weight: 700;
+            background: linear-gradient(to right, #22d3ee, #2563eb, #9333ea);
+            -webkit-background-clip: text; background-clip: text;
+            -webkit-text-fill-color: transparent; letter-spacing: -0.5px;
+        }
+
+        .sidebar-nav { list-style: none; padding: 0; flex: 1; }
+        .sidebar-nav li { margin-bottom: 5px; }
+        .sidebar-nav a {
+            display: flex; align-items: center; gap: 12px;
+            padding: 12px 16px; color: var(--text-secondary);
+            text-decoration: none; border-radius: 10px;
+            transition: all 0.3s ease; font-size: 0.9rem;
+        }
+        .sidebar-nav a:hover,
+        .sidebar-nav a.active { background: rgba(34, 211, 238, 0.1); color: #22d3ee; }
+        .sidebar-nav a.active { border-left: 3px solid #22d3ee; }
+        .sidebar-nav i { width: 20px; text-align: center; font-size: 1.1rem; }
+
+        .sidebar-footer { border-top: 1px solid var(--divider-color); padding-top: 15px; position: relative; }
+        .user-info-container { position: relative; }
+
+        .user-info-trigger {
+            display: flex; align-items: center; gap: 12px;
+            padding: 10px 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px; cursor: pointer;
+            transition: all 0.3s ease; width: 100%;
+        }
+        [data-theme="light"] .user-info-trigger { background: rgba(0, 0, 0, 0.03); border: 1px solid rgba(0, 0, 0, 0.08); }
+        .user-info-trigger:hover { background: var(--hover-bg); border-color: rgba(34, 211, 238, 0.25); }
+        .user-info-trigger.active { border-color: rgba(34, 211, 238, 0.4); background: rgba(34, 211, 238, 0.06); }
+
+        .user-avatar {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: linear-gradient(135deg, #22d3ee, #9333ea);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 0.9rem; color: white;
+            flex-shrink: 0; box-shadow: 0 4px 15px rgba(34, 211, 238, 0.3);
+        }
+        .user-details { flex: 1; min-width: 0; }
+        .user-name { font-size: 0.85rem; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .user-email { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .user-dropdown-arrow { color: var(--text-muted); font-size: 0.7rem; transition: transform 0.3s ease; }
+        .user-info-trigger.active .user-dropdown-arrow { transform: rotate(180deg); }
+
+        .user-dropdown {
+            position: absolute; bottom: calc(100% + 8px); left: 0; right: 0;
+            background: var(--dropdown-bg);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border); border-radius: 16px;
+            padding: 8px; opacity: 0; visibility: hidden;
+            transform: translateY(10px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 20px 40px var(--shadow-color); z-index: 1001;
+        }
+        .user-dropdown.show { opacity: 1; visibility: visible; transform: translateY(0); }
+
+        .user-dropdown-item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 14px; color: var(--text-secondary);
+            text-decoration: none; border-radius: 10px;
+            transition: all 0.2s ease; font-size: 0.85rem;
+            cursor: pointer; border: none; background: none;
+            width: 100%; text-align: left; font-family: inherit;
+        }
+        .user-dropdown-item:hover { background: var(--hover-bg); color: #22d3ee; }
+        .user-dropdown-item.danger:hover { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+        .user-dropdown-item i { width: 18px; text-align: center; font-size: 0.9rem; }
+        .dropdown-divider { height: 1px; background: var(--divider-color); margin: 6px 0; }
+        .dropdown-user-info { padding: 10px 14px; margin-bottom: 4px; }
+        .dropdown-user-name { font-size: 0.9rem; font-weight: 600; color: var(--text-primary); }
+        .dropdown-user-type { font-size: 0.7rem; padding: 3px 10px; border-radius: 10px; display: inline-block; margin-top: 4px; font-weight: 500; }
+        .dropdown-user-type.premium { background: rgba(245, 158, 11, 0.15); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.25); }
+        .dropdown-user-type.basic { background: rgba(34, 211, 238, 0.15); color: #22d3ee; border: 1px solid rgba(34, 211, 238, 0.25); }
+
+        .dropdown-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 999; display: none; background: transparent; }
+        .dropdown-overlay.show { display: block; }
+
+        /* ==================== MAIN CONTENT ==================== */
+        .main-content { margin-left: 260px; padding: 30px; position: relative; z-index: 1; min-height: 100vh; }
+        .page-header { margin-bottom: 25px; }
+        .page-title { font-size: 1.6rem; font-weight: 700; margin-bottom: 6px; }
+        .page-title span { background: linear-gradient(to right, #22d3ee, #9333ea); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        .page-subtitle { color: var(--text-muted); font-size: 0.9rem; }
+
+        /* Profile Card */
+        .profile-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 0;
+            overflow: hidden;
+            max-width: 750px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        /* Profile Header Banner */
+        .profile-banner {
+            background: linear-gradient(135deg, rgba(34, 211, 238, 0.15), rgba(147, 51, 234, 0.1));
+            padding: 35px 30px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        [data-theme="light"] .profile-banner {
+            background: linear-gradient(135deg, rgba(34, 211, 238, 0.1), rgba(147, 51, 234, 0.06));
+        }
+        .profile-banner::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(34, 211, 238, 0.08), transparent 70%);
+            border-radius: 50%;
+        }
+
+        .profile-avatar-large {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #22d3ee, #9333ea);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: white;
+            flex-shrink: 0;
+            box-shadow: 0 10px 30px rgba(34, 211, 238, 0.4);
+            position: relative;
+            z-index: 1;
+        }
+        .profile-name-large {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            position: relative;
+            z-index: 1;
+        }
+        .profile-email-large {
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            position: relative;
+            z-index: 1;
+        }
+        .profile-type-badge {
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            margin-top: 8px;
+            letter-spacing: 0.3px;
+            position: relative;
+            z-index: 1;
+        }
+        .profile-type-badge.premium {
+            background: rgba(245, 158, 11, 0.15);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+        .profile-type-badge.basic {
+            background: rgba(34, 211, 238, 0.15);
+            color: #22d3ee;
+            border: 1px solid rgba(34, 211, 238, 0.3);
+        }
+
+        /* Profile Body */
+        .profile-body {
+            padding: 25px 30px 30px;
+        }
+
+        .profile-section-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .profile-section-title i { color: #22d3ee; }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        .info-item {
+            padding: 15px;
+            background: var(--badge-bg);
+            border-radius: 12px;
+            border: 1px solid var(--card-border);
+            transition: all 0.3s ease;
+        }
+        .info-item:hover { border-color: rgba(34, 211, 238, 0.2); }
+        .info-label {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .info-label i { color: #22d3ee; font-size: 0.7rem; width: 14px; text-align: center; }
+        .info-value {
+            color: var(--text-primary);
+            font-weight: 500;
+            font-size: 0.92rem;
+        }
+        .info-value.highlight { color: #22d3ee; font-weight: 600; }
+
+        /* Activity Stats */
+        .activity-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        .activity-stat {
+            background: var(--stat-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .activity-stat:hover { border-color: rgba(34, 211, 238, 0.2); transform: translateY(-2px); }
+        .activity-stat-value { font-size: 1.3rem; font-weight: 700; color: #22d3ee; margin-bottom: 3px; }
+        .activity-stat-label { color: var(--text-muted); font-size: 0.75rem; }
+
+        /* Buttons */
+        .profile-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn-edit {
+            padding: 11px 24px;
+            background: linear-gradient(135deg, #22d3ee, #2563eb);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: inherit;
+        }
+        .btn-edit:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(34, 211, 238, 0.35); }
+
+        .btn-password {
+            padding: 11px 24px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: inherit;
+        }
+        .btn-password:hover { background: var(--hover-bg); border-color: rgba(34, 211, 238, 0.3); color: #22d3ee; }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.8); display: flex;
+            justify-content: center; align-items: center; z-index: 9999;
+            backdrop-filter: blur(10px);
+        }
+        .modal-content {
+            background: var(--sidebar-bg); border: 1px solid rgba(34, 211, 238, 0.3);
+            border-radius: 24px; padding: 30px; max-width: 480px; width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: modalPop 0.3s ease;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        @keyframes modalPop { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        .modal-title { color: var(--text-primary); font-size: 1.2rem; font-weight: 600; margin-bottom: 20px; }
+
+        .form-group { margin-bottom: 16px; }
+        .form-label { display: block; color: var(--text-secondary); margin-bottom: 6px; font-size: 0.85rem; font-weight: 500; }
+        .form-input {
+            width: 100%; padding: 12px 16px;
+            background: var(--input-bg); border: 1px solid var(--input-border);
+            border-radius: 10px; color: var(--text-primary);
+            font-size: 0.9rem; outline: none; transition: all 0.3s ease;
+            font-family: inherit;
+        }
+        .form-input:focus { border-color: #22d3ee; }
+
+        .btn-modal {
+            padding: 11px 24px; border-radius: 10px; font-weight: 500;
+            cursor: pointer; transition: all 0.3s ease; border: none;
+            font-size: 0.88rem; font-family: inherit;
+        }
+        .btn-modal.primary { background: linear-gradient(135deg, #22d3ee, #2563eb); color: white; width: 100%; }
+        .btn-modal.primary:hover { box-shadow: 0 8px 25px rgba(34, 211, 238, 0.3); }
+        .btn-modal.secondary {
+            background: rgba(255, 255, 255, 0.05); color: var(--text-secondary);
+            border: 1px solid var(--card-border); width: 100%; margin-top: 8px;
+        }
+        .btn-modal.secondary:hover { background: var(--hover-bg); }
+
+        /* Toast */
+        .toast-container { position: fixed; top: 20px; right: 20px; z-index: 10000; display: flex; flex-direction: column; gap: 10px; }
+        .mobile-menu-toggle {
+            display: none; position: fixed; top: 20px; left: 20px; z-index: 1001;
+            width: 42px; height: 42px; border-radius: 10px;
+            background: var(--sidebar-bg); border: 1px solid var(--glass-border);
+            color: var(--text-primary); cursor: pointer; font-size: 1.2rem;
+            align-items: center; justify-content: center;
+            backdrop-filter: blur(10px); box-shadow: 0 4px 15px var(--shadow-color);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) { 
+            .sidebar { width: 220px; } 
+            .main-content { margin-left: 220px; } 
+            .info-grid { grid-template-columns: 1fr; }
+            .sidebar-brand { font-size: 1.3rem; } 
+            .logo-icon { width: 40px; height: 40px; font-size: 1.5rem; } 
+        }
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); width: 280px; }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; padding: 20px; }
+            .mobile-menu-toggle { display: flex; }
+            .profile-banner { flex-direction: column; text-align: center; padding: 25px 20px; }
+            .activity-stats { grid-template-columns: repeat(3, 1fr); }
+        }
+        @media (max-width: 480px) {
+            .info-grid { grid-template-columns: 1fr; }
+            .activity-stats { grid-template-columns: 1fr; }
+            .profile-actions { flex-direction: column; }
+            .btn-edit, .btn-password { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="particleCanvas"></canvas>
+    
+    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+        <i class="fas fa-moon" id="themeIcon"></i>
+    </button>
+
+    <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <div class="dropdown-overlay" id="dropdownOverlay"></div>
+
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside class="sidebar" id="sidebar">
+        <a href="dashboard.html" class="sidebar-logo">
+            <div class="logo-icon"><i class="fas fa-wallet"></i></div>
+            <span class="sidebar-brand">BayarBayar</span>
+        </a>
+
+        <ul class="sidebar-nav">
+            <li><a href="dashboard.html"><i class="fas fa-th-large"></i> Dashboard</a></li>
+            <li><a href="bayar-tagihan.html"><i class="fas fa-file-invoice"></i> Bayar Tagihan</a></li>
+            <li><a href="biaya-kuliah.html"><i class="fas fa-graduation-cap"></i> Biaya Kuliah</a></li>
+            <li><a href="isi-pulsa.html"><i class="fas fa-mobile-alt"></i> Isi Pulsa</a></li>
+            <li><a href="riwayat.html"><i class="fas fa-history"></i> Riwayat</a></li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <div class="user-info-container" id="userInfoContainer">
+                <div class="user-dropdown" id="userDropdown">
+                    <div class="dropdown-user-info">
+                        <div class="dropdown-user-name" id="dropdownUserName">User</div>
+                        <span class="dropdown-user-type premium" id="dropdownUserType">Premium</span>
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <a href="profil.html" class="user-dropdown-item" style="color:#22d3ee;background:rgba(34,211,238,0.08);"><i class="fas fa-user-circle"></i>Profil Saya</a>
+                    <a href="bantuan.html" class="user-dropdown-item"><i class="fas fa-question-circle"></i>Bantuan & FAQ</a>
+                    <div class="dropdown-divider"></div>
+                    <button class="user-dropdown-item danger" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i>Keluar</button>
+                </div>
+                <div class="user-info-trigger" id="userInfoTrigger" onclick="toggleUserDropdown()">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <div class="user-details">
+                        <div class="user-name" id="userName">User</div>
+                        <div class="user-email" id="userEmail">user@email.com</div>
+                    </div>
+                    <i class="fas fa-chevron-up user-dropdown-arrow"></i>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="main-content">
+        <div class="page-header">
+            <h1 class="page-title">Profil <span>Saya</span></h1>
+            <p class="page-subtitle">Kelola informasi akun dan lihat aktivitas Anda</p>
+        </div>
+
+        <!-- Profile Card -->
+        <div class="profile-card" id="profileCard"></div>
+    </main>
+
+    <script src="../js/data.js"></script>
+    <script src="../js/utils.js"></script>
+
+    <script>
+        // ==================== PARTICLE BACKGROUND ====================
+        function initParticleBackground() {
+            const canvas = document.getElementById('particleCanvas');
+            const ctx = canvas.getContext('2d');
+            function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+            resize(); window.addEventListener('resize', resize);
+            const particles = [];
+            const colors = ['#22d3ee', '#2563eb', '#9333ea'];
+            for (let i = 0; i < 55; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+                    size: Math.random() * 1.5 + 0.3,
+                    speedX: Math.random() * 0.35 - 0.175, speedY: Math.random() * 0.35 - 0.175,
+                    opacity: Math.random() * 0.35 + 0.1,
+                    color: colors[Math.floor(Math.random() * 3)]
+                });
+            }
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (let i = 0; i < particles.length; i++) {
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const dx = particles[i].x - particles[j].x;
+                        const dy = particles[i].y - particles[j].y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        if (dist < 120) {
+                            ctx.beginPath();
+                            ctx.strokeStyle = `rgba(34, 211, 238, ${0.05 * (1 - dist / 120)})`;
+                            ctx.lineWidth = 0.35;
+                            ctx.moveTo(particles[i].x, particles[i].y);
+                            ctx.lineTo(particles[j].x, particles[j].y);
+                            ctx.stroke();
+                        }
+                    }
+                }
+                particles.forEach(p => {
+                    p.x += p.speedX; p.y += p.speedY;
+                    if (p.x > canvas.width) p.x = 0; if (p.x < 0) p.x = canvas.width;
+                    if (p.y > canvas.height) p.y = 0; if (p.y < 0) p.y = canvas.height;
+                    ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color; ctx.globalAlpha = p.opacity; ctx.fill();
+                });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        // ==================== USER DROPDOWN ====================
+        function toggleUserDropdown() {
+            const dropdown = document.getElementById('userDropdown');
+            const overlay = document.getElementById('dropdownOverlay');
+            const trigger = document.getElementById('userInfoTrigger');
+            const isOpen = dropdown.classList.contains('show');
+            dropdown.classList.toggle('show', !isOpen);
+            overlay.classList.toggle('show', !isOpen);
+            trigger.classList.toggle('active', !isOpen);
+        }
+        function closeUserDropdown() {
+            document.getElementById('userDropdown').classList.remove('show');
+            document.getElementById('dropdownOverlay').classList.remove('show');
+            document.getElementById('userInfoTrigger').classList.remove('active');
+        }
+        document.addEventListener('click', (e) => {
+            const container = document.getElementById('userInfoContainer');
+            if (container && !container.contains(e.target)) closeUserDropdown();
+        });
+        document.getElementById('dropdownOverlay').addEventListener('click', closeUserDropdown);
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeUserDropdown(); });
+
+        // ==================== THEME ====================
+        function toggleTheme() {
+            AppUtils.toggleTheme();
+            updateThemeIcon();
+            AppUtils.showToast('Tema diperbarui ✨', 'info', 2000);
+        }
+        function updateThemeIcon() {
+            const icon = document.getElementById('themeIcon');
+            if (icon) icon.className = AppUtils.getTheme() === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
+        }
+        function handleLogout() {
+            closeUserDropdown();
+            AppUtils.showConfirmModal('Konfirmasi Keluar', 'Yakin ingin keluar?', () => AppUtils.logout());
+        }
+
+        // ==================== PROFILE APP ====================
+        class ProfileApp {
+            constructor() {
+                this.currentUser = null;
+                this.init();
+            }
+
+            init() {
+                this.currentUser = AppUtils.getUser();
+                if (!this.currentUser) { window.location.href = 'login.html'; return; }
+                this.updateSidebarInfo();
+                this.renderProfile();
+                this.initMobileMenu();
+                updateThemeIcon();
+            }
+
+            updateSidebarInfo() {
+                const user = this.currentUser;
+                document.getElementById('userAvatar').textContent = user.avatar || 'U';
+                document.getElementById('userName').textContent = user.name;
+                document.getElementById('userEmail').textContent = user.email;
+                document.getElementById('dropdownUserName').textContent = user.name;
+                const typeEl = document.getElementById('dropdownUserType');
+                typeEl.textContent = user.memberType || 'Basic';
+                typeEl.className = `dropdown-user-type ${(user.memberType || 'basic').toLowerCase()}`;
+            }
+
+            renderProfile() {
+                const user = this.currentUser;
+                const container = document.getElementById('profileCard');
+                if (!container) return;
+
+                const transactions = AppUtils.getTransactions();
+                const totalTx = transactions.length;
+                const totalSpent = transactions.reduce((s, t) => s + t.amount, 0);
+                const lastTx = transactions.length > 0 ? AppUtils.formatRelativeTime(transactions[0].date) : '-';
+
+                container.innerHTML = `
+                    <!-- Banner -->
+                    <div class="profile-banner">
+                        <div class="profile-avatar-large">${user.avatar || 'U'}</div>
+                        <div>
+                            <div class="profile-name-large">${user.name}</div>
+                            <div class="profile-email-large">${user.email}</div>
+                            <span class="profile-type-badge ${(user.memberType || 'basic').toLowerCase()}">
+                                <i class="fas fa-crown me-1"></i> ${user.memberType || 'Basic'} Member
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Body -->
+                    <div class="profile-body">
+                        <!-- Informasi Pribadi -->
+                        <div class="profile-section-title">
+                            <i class="fas fa-id-card"></i> Informasi Pribadi
+                        </div>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <div class="info-label"><i class="fas fa-user"></i> Nama Lengkap</div>
+                                <div class="info-value">${user.name}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label"><i class="fas fa-envelope"></i> Email</div>
+                                <div class="info-value">${user.email}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label"><i class="fas fa-phone"></i> Nomor Telepon</div>
+                                <div class="info-value">${user.phone || '-'}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label"><i class="fas fa-map-marker-alt"></i> Alamat</div>
+                                <div class="info-value">${user.address || '-'}</div>
+                            </div>
+                            ${user.nim ? `
+                            <div class="info-item">
+                                <div class="info-label"><i class="fas fa-id-badge"></i> NIM</div>
+                                <div class="info-value">${user.nim}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label"><i class="fas fa-building"></i> Fakultas</div>
+                                <div class="info-value">${user.faculty || '-'}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label"><i class="fas fa-book"></i> Jurusan</div>
+                                <div class="info-value">${user.department || '-'}</div>
+                            </div>
+                            ` : ''}
+                            <div class="info-item">
+                                <div class="info-label"><i class="fas fa-calendar-plus"></i> Member Sejak</div>
+                                <div class="info-value">${AppUtils.formatDate(user.memberSince) || '-'}</div>
+                            </div>
+                        </div>
+
+                        <!-- Informasi Akun -->
+                        <div class="profile-section-title">
+                            <i class="fas fa-wallet"></i> Informasi Akun
+                        </div>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <div class="info-label"><i class="fas fa-coins"></i> Saldo Simulasi</div>
+                                <div class="info-value highlight">${AppUtils.formatCurrency(user.balance)}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label"><i class="fas fa-clock"></i> Login Terakhir</div>
+                                <div class="info-value">${user.lastLogin ? AppUtils.formatDateTime(user.lastLogin) : '-'}</div>
+                            </div>
+                        </div>
+
+                        <!-- Statistik Aktivitas -->
+                        <div class="profile-section-title">
+                            <i class="fas fa-chart-bar"></i> Statistik Aktivitas
+                        </div>
+                        <div class="activity-stats">
+                            <div class="activity-stat">
+                                <div class="activity-stat-value">${totalTx}</div>
+                                <div class="activity-stat-label">Total Transaksi</div>
+                            </div>
+                            <div class="activity-stat">
+                                <div class="activity-stat-value">${AppUtils.formatCurrency(totalSpent)}</div>
+                                <div class="activity-stat-label">Total Pengeluaran</div>
+                            </div>
+                            <div class="activity-stat">
+                                <div class="activity-stat-value">${lastTx}</div>
+                                <div class="activity-stat-label">Transaksi Terakhir</div>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="profile-actions">
+                            <button class="btn-edit" onclick="profileApp.showEditModal()">
+                                <i class="fas fa-edit"></i> Edit Profil
+                            </button>
+                            <button class="btn-password" onclick="profileApp.showPasswordModal()">
+                                <i class="fas fa-key"></i> Ubah Password
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // ==================== EDIT PROFILE MODAL ====================
+            showEditModal() {
+                const user = this.currentUser;
+                const modal = document.createElement('div');
+                modal.className = 'modal-overlay';
+
+                modal.innerHTML = `
+                <div class="modal-content">
+                    <h3 class="modal-title"><i class="fas fa-edit me-2" style="color:#22d3ee;"></i>Edit Profil</h3>
+                    <div class="form-group">
+                        <label class="form-label">Nama Lengkap</label>
+                        <input type="text" class="form-input" id="editName" value="${user.name}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Nomor Telepon</label>
+                        <input type="tel" class="form-input" id="editPhone" value="${user.phone || ''}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Alamat</label>
+                        <input type="text" class="form-input" id="editAddress" value="${user.address || ''}">
+                    </div>
+                    <button class="btn-modal primary" onclick="profileApp.saveProfile()">
+                        <i class="fas fa-save me-2"></i> Simpan Perubahan
+                    </button>
+                    <button class="btn-modal secondary" onclick="this.closest('.modal-overlay').remove()">
+                        Batal
+                    </button>
+                </div>`;
+
+                document.body.appendChild(modal);
+                modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+                setTimeout(() => document.getElementById('editName')?.focus(), 100);
+            }
+
+            saveProfile() {
+                const name = document.getElementById('editName')?.value.trim();
+                const phone = document.getElementById('editPhone')?.value.trim();
+                const address = document.getElementById('editAddress')?.value.trim();
+
+                if (!name) { AppUtils.showToast('Nama tidak boleh kosong', 'error'); return; }
+                if (phone && !/^08\d{8,11}$/.test(phone)) { AppUtils.showToast('Format nomor HP tidak valid', 'error'); return; }
+
+                const updates = { name, phone, address };
+                const result = AppUtils.updateProfile(this.currentUser.email, updates);
+
+                if (result.success) {
+                    this.currentUser = result.user;
+                    this.updateSidebarInfo();
+                    this.renderProfile();
+                    document.querySelector('.modal-overlay')?.remove();
+                    AppUtils.showToast('Profil berhasil diperbarui! ✅', 'success');
+                } else {
+                    AppUtils.showToast('Gagal memperbarui profil', 'error');
+                }
+            }
+
+            // ==================== CHANGE PASSWORD MODAL ====================
+            showPasswordModal() {
+                const modal = document.createElement('div');
+                modal.className = 'modal-overlay';
+
+                modal.innerHTML = `
+                <div class="modal-content">
+                    <h3 class="modal-title"><i class="fas fa-key me-2" style="color:#22d3ee;"></i>Ubah Password</h3>
+                    <div class="form-group">
+                        <label class="form-label">Password Saat Ini</label>
+                        <input type="password" class="form-input" id="currentPassword" placeholder="Masukkan password saat ini">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password Baru</label>
+                        <input type="password" class="form-input" id="newPassword" placeholder="Minimal 6 karakter">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Konfirmasi Password Baru</label>
+                        <input type="password" class="form-input" id="confirmPassword" placeholder="Ulangi password baru">
+                    </div>
+                    <div id="passwordMsg" style="margin-bottom:12px;display:none;"></div>
+                    <button class="btn-modal primary" onclick="profileApp.changePassword()">
+                        <i class="fas fa-check me-2"></i> Ubah Password
+                    </button>
+                    <button class="btn-modal secondary" onclick="this.closest('.modal-overlay').remove()">
+                        Batal
+                    </button>
+                </div>`;
+
+                document.body.appendChild(modal);
+                modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+            }
+
+            changePassword() {
+                const currentPw = document.getElementById('currentPassword')?.value.trim();
+                const newPw = document.getElementById('newPassword')?.value.trim();
+                const confirmPw = document.getElementById('confirmPassword')?.value.trim();
+                const msgDiv = document.getElementById('passwordMsg');
+
+                if (!currentPw || !newPw || !confirmPw) {
+                    this.showPasswordMsg(msgDiv, 'Semua field harus diisi', 'error');
+                    return;
+                }
+
+                // Simulasi verifikasi password saat ini
+                const userEmail = this.currentUser.email;
+                const userData = billData.users[userEmail];
+
+                if (userData && userData.password !== currentPw) {
+                    this.showPasswordMsg(msgDiv, 'Password saat ini salah', 'error');
+                    return;
+                }
+
+                if (newPw.length < 6) {
+                    this.showPasswordMsg(msgDiv, 'Password baru minimal 6 karakter', 'error');
+                    return;
+                }
+
+                if (newPw !== confirmPw) {
+                    this.showPasswordMsg(msgDiv, 'Konfirmasi password tidak cocok', 'error');
+                    return;
+                }
+
+                // Update password di data
+                if (userData) {
+                    userData.password = newPw;
+                    this.showPasswordMsg(msgDiv, 'Password berhasil diubah! ✅', 'success');
+                    setTimeout(() => {
+                        document.querySelector('.modal-overlay')?.remove();
+                        AppUtils.showToast('Password berhasil diubah!', 'success');
+                    }, 1000);
+                }
+            }
+
+            showPasswordMsg(div, msg, type) {
+                if (!div) return;
+                div.style.display = 'block';
+                div.style.padding = '10px 14px';
+                div.style.borderRadius = '10px';
+                div.style.fontSize = '0.85rem';
+                if (type === 'error') {
+                    div.style.background = 'rgba(239,68,68,0.1)';
+                    div.style.border = '1px solid rgba(239,68,68,0.25)';
+                    div.style.color = '#ef4444';
+                } else {
+                    div.style.background = 'rgba(16,185,129,0.1)';
+                    div.style.border = '1px solid rgba(16,185,129,0.25)';
+                    div.style.color = '#10b981';
+                }
+                div.textContent = msg;
+            }
+
+            // ==================== MOBILE ====================
+            initMobileMenu() {
+                const toggleBtn = document.getElementById('mobileMenuToggle');
+                const sidebar = document.getElementById('sidebar');
+                const overlay = document.getElementById('dropdownOverlay');
+                toggleBtn.addEventListener('click', () => {
+                    sidebar.classList.toggle('open');
+                    toggleBtn.querySelector('i').className = sidebar.classList.contains('open') ? 'fas fa-times' : 'fas fa-bars';
+                    overlay.classList.toggle('show', sidebar.classList.contains('open'));
+                });
+                overlay.addEventListener('click', () => {
+                    sidebar.classList.remove('open');
+                    toggleBtn.querySelector('i').className = 'fas fa-bars';
+                    overlay.classList.remove('show');
+                    closeUserDropdown();
+                });
+            }
+        }
+
+        // ==================== INIT ====================
+        let profileApp;
+        document.addEventListener('DOMContentLoaded', () => {
+            initParticleBackground();
+            profileApp = new ProfileApp();
+        });
+    </script>
+</body>
+</html>
